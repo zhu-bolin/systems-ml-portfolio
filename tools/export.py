@@ -24,12 +24,12 @@ def stylesheet(match):
     def embed_asset(asset):
         mime = 'image/webp' if asset[1].endswith('.webp') else 'font/woff2'
         return f'url("data:{mime};base64,{encode(asset[1])}")'
-    css = re.sub(r'url\("\.\./((?:fonts/.*?\.woff2|img/avatar\.webp))"\)', embed_asset, get(match[1]).decode())
+    css = re.sub(r'url\("\.\./((?:fonts/.*?\.woff2|img/avatar\.webp))(?:\?[^"]*)?"\)', embed_asset, get(match[1].split('?')[0]).decode())
     return '<style>\n' + css + '\n</style>'
 
 
 def script(match):
-    code = get(match[1]).decode()
+    code = get(match[1].split('?')[0]).decode()
     if match[1] == 'js/site.js':
         code = code.replace('href:"Bolin-Zhu-Resume.pdf"', 'href:offlineCVLink')
     if '</script' in code.lower():

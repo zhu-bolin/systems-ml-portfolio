@@ -4,7 +4,7 @@
 
 Click around or press `/` for the terminal. Try `fraud 95 shared`, then `fraud 95 separate`. Watch the second bar.
 
-![My portfolio home screen with the project log open](art/home.png)
+![Chicago L train at the center of the portfolio, with the project log open](art/home.png)
 
 ## [Fraud coverage](https://zhu-bolin.github.io/#/projects/fraud)
 
@@ -60,10 +60,9 @@ To make an offline copy, run `python3 tools/export.py`. It writes `build/Bolin-Z
 
 ## Credits
 
-Original design and interface adapted from [Kelvin Chang](https://www.kelvinchang.xyz/)'s [portfolio](https://github.com/kelvinchangw/kelvinchang). Personal content, projects and customizations by Bolin Zhu.
+I adapted the map, terminal, and opening screen from [Kelvin Chang’s portfolio](https://www.kelvinchang.xyz/) ([source](https://github.com/kelvinchangw/kelvinchang/tree/463ed2828f667afce6da3c55b4d8524ee319a977)).
 
-- Interface: the map, terminal, opening, cursors and most of the styles started from [revision 463ed28](https://github.com/kelvinchangw/kelvinchang/tree/463ed2828f667afce6da3c55b4d8524ee319a977) of his repository. That code is his and has no open-source license, so ask him before reusing it.
 - Sentences: [Financial PhraseBank](https://arxiv.org/abs/1307.5336) (Malo et al.), CC BY-NC-SA 3.0. The site only stores which ones each model got right.
 - Payments: [Credit Card Transactions Fraud Detection Dataset](https://www.kaggle.com/datasets/kartik2112/fraud-detection), simulated with Sparkov.
 - Typeface: Fragment Mono, SIL Open Font License 1.1 (`fonts/LICENSE`).
-- Portrait: made with ChatGPT.
+- Chicago L illustration generated with ChatGPT.

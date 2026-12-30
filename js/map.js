@@ -1704,7 +1704,7 @@ function startHud() {
         stage.classList.toggle("noext", !!z && z.exits !== "row");
         stage.classList.toggle("nocap", !!z && z.cap === "none");
         root.classList.toggle("tightmap", !!z && !!z.tight);
-        $(".caption", monitor).textContent = z && z.cap === "short" ? "pfp.png" : CAPTION;
+        $(".caption", monitor).textContent = z && z.cap === "short" ? "Chicago" : CAPTION;
         if (z) {
             // the compact figure hands the stylesheet its own sizes: nothing scales, the world unit is 1
             set("--u", "1");

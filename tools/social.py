@@ -3,7 +3,7 @@
     python3 -m http.server 8000 &
     python3 tools/social.py http://localhost:8000/
 
-Needs Playwright and Pillow. Raise the ?v= number in index.html after changing the picture.
+Needs Playwright and Pillow. Update the preview version in index.html and systems-ml-portfolio/index.html after changing the picture.
 """
 import io
 from pathlib import Path

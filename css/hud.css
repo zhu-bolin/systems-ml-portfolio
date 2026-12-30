@@ -934,7 +934,7 @@ html.hudcur .monitor:focus-visible {
     }
 }
 
-/* hub: the CRT portrait all roads lead to */
+/* hub: the CRT display all roads lead to */
 .hub {
     position: absolute;
     left: 0;
@@ -967,7 +967,7 @@ html.hudcur .monitor:focus-visible {
     pointer-events: none;
 }
 .image {
-    background-image: url("../img/avatar.webp");
+    background-image: url("../img/avatar.webp?v=loop");
     background-size: cover;
     background-position: 50% 22%;
     inset: -8px;
@@ -983,7 +983,7 @@ html.hudcur .monitor:focus-visible {
     translate: calc(var(--px, 0px) * 0.5) var(--py, 0px);
 }
 .base {
-    filter: grayscale(1) contrast(1.25) brightness(0.95);
+    filter: grayscale(1) contrast(1.06) brightness(1.12);
     animation: kc-vroll 14s steps(1) infinite;
 }
 .glitch1 {
@@ -1072,7 +1072,7 @@ html.hudcur .monitor:focus-visible {
     font-size: var(--f12);
     line-height: calc(22px * var(--u));
     color: var(--color-bright);
-    text-shadow: var(--glow-bright);
+    text-shadow: 0 1px 3px #07060b, 0 0 5px #07060b;
     white-space: nowrap;
 }
 .monitor.hit {

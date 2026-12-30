@@ -1,12 +1,12 @@
 # Bolin Zhu's portfolio
 
-[Live site](https://zhu-bolin.github.io/systems-ml-portfolio/) · [Résumé](Bolin-Zhu-Resume.pdf)
+[Live site](https://zhu-bolin.github.io/) · [Résumé](Bolin-Zhu-Resume.pdf)
 
 Click around or press `/` for the terminal. Try `fraud 95 shared`, then `fraud 95 separate`. Watch the second bar.
 
 ![My portfolio home screen with the project log open](art/home.png)
 
-## [Fraud coverage](https://zhu-bolin.github.io/systems-ml-portfolio/#/projects/fraud)
+## [Fraud coverage](https://zhu-bolin.github.io/#/projects/fraud)
 
 I got 95% coverage across all payments. On fraud alone, I got 13.9%. I gave fraud its own cutoff and coverage jumped to 95.0%. When I tried those same cutoffs on the next six months of payments, I got 93.1%.
 
@@ -26,11 +26,11 @@ I got 95% coverage across all payments. On fraud alone, I got 13.9%. I gave frau
 
 </details>
 
-## [Financial sentiment](https://zhu-bolin.github.io/systems-ml-portfolio/#/projects/sentiment)
+## [Financial sentiment](https://zhu-bolin.github.io/#/projects/sentiment)
 
 I tested four models on the same 339 sentences from financial news. Qwen’s median time was 560 ms. I checked the logs and realized I was timing two calls for 274 of those sentences. Asking for JSON up front cut the median to 254 ms and cost me one correct answer.
 
-[Code and results](https://github.com/zhu-bolin/financial-llm-eval) · [Why Qwen needed a second try](https://zhu-bolin.github.io/systems-ml-portfolio/#/blog/001)
+[Code and results](https://github.com/zhu-bolin/financial-llm-eval) · [Why Qwen needed a second try](https://zhu-bolin.github.io/#/blog/001)
 
 <details>
 <summary>All six runs</summary>

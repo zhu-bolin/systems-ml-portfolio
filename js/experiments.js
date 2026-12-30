@@ -1,10 +1,10 @@
 const models=[
- ["fin","FinBERT",9,"FinBERT missed 15 here. Across my three runs, it averaged 95.6% accuracy."],
- ["dis","DistilBERT",6,"DistilBERT was the fastest one I tried. It averaged 94.8% accuracy over three runs."],
- ["gpt","gpt-5.4-mini",700,"GPT missed eight sentences, the fewest here. The timer includes the trip to the API and back."],
+ ["fin","FinBERT",9,"FinBERT missed 15 sentences here. It averaged 95.6% accuracy across three runs."],
+ ["dis","DistilBERT",6,"DistilBERT was the fastest at 6 ms. It averaged 94.8% accuracy over three runs."],
+ ["gpt","gpt-5.4-mini",700,"GPT missed eight sentences. The 700 ms includes the trip to the API and back."],
  ["one","Qwen · one line",284,"I started with a one-line prompt. Qwen missed 47 of the 208 neutral sentences."],
- ["tun","Qwen · tuned",560,"I got the score up, but my code had to ask Qwen twice on 274 sentences."],
- ["jsn","Qwen · JSON",254,"I asked for JSON the first time. The median dropped by 306 ms. I got one fewer right."]
+ ["tun","Qwen · tuned",560,"I had to ask Qwen twice on 274 of the 339 sentences."],
+ ["jsn","Qwen · JSON",254,"Asking for JSON up front cut the median by 306 ms. I got one fewer right."]
 ];
 function matrix(k){
  const [id,,ms,note]=models[k],record=P[id];
@@ -19,7 +19,7 @@ function bar(label,number){return `<div class="barlabel">${label}<b>${number}%</
 const pc=n=>(Math.round(n*1000)/10).toFixed(1);
 function calcFraud(t,m){
  const target=[90,95,99][t], [overall,fraud,review,empty,later]=C[target][m?"per":"one"];
- return bar("All payments",pc(overall))+bar("Fraud cases",pc(fraud))+bar("Fraud cases · next six months",pc(later))+`<p>${review?pc(review)+"% got both labels, so someone would have to review them.":pc(empty)+"% got neither label. Those all count as misses."} ${m?"Here I gave fraud its own cutoff.":"Here I used one cutoff for everything."}</p>`;
+ return bar("All payments",pc(overall))+bar("Fraud cases",pc(fraud))+bar("Fraud cases · next six months",pc(later))+`<p>${review?pc(review)+"% got both labels, so someone would have to review them.":pc(empty)+"% got neither label. Those all count as misses."} ${m?"I used a separate cutoff for fraud.":"I used one cutoff for all payments."}</p>`;
 }
 
 const byId=id=>document.getElementById(id);

@@ -1,5 +1,5 @@
 (async function(){
- // The portrait is its own file here. On a slow connection, show it once it has all arrived instead of strip by strip.
+ // Wait for the whole portrait to decode so it doesn’t paint in strips.
  const portrait=document.querySelector('link[rel=preload][as=image]');
  if(portrait){
   const root=document.documentElement,image=new Image();

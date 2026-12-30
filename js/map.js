@@ -1,14 +1,8 @@
-// The HUD: the map, the camera, the marker, the fog, the cursor, the terminal and the frames they live in. One closure over one
-// page: index.html holds the markup, styles/ the looks, data/site.ts what is on the map and what the shell can read. The parts are
-// marked by "---- name ----" headings and share the state object, one rAF loop (addJob) and one clock.
-
-
-
-
+// Navigation, terminal, animation and sound share state here. See js/site.js for routes and content.
 function startHud() {
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-    // the URL flags (?slow, ?still, ?boot, ?noboot, ?u, ?safe, ?cursor, ?demo=tour) and window.kc are for working on the page: dev builds only
+    // Enable locally to use the URL flags and window.kc for debugging.
     const DEV = false,
         Q = new URLSearchParams(DEV ? location.search : "");
     const STILL = Q.has("still");
@@ -331,7 +325,7 @@ function startHud() {
         );
     })();
 
-    /* ---------------- sound: a placeholder synth behind one cue table, off until asked ---------------- */
+    /* ---------------- sound effects (off by default) ---------------- */
     const SFX = (function () {
         let ctx = null,
             out = null,

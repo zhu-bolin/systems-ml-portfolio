@@ -1,17 +1,8 @@
 /*
- * Fragment Mono, SIL OFL 1.1 (see fonts/LICENSE): the latin and latin-ext woff2 subsets from
- * @fontsource/fragment-mono 5.3.0. index.html preloads the two latin faces and main.ts waits up to 2 s for them before
- * the first render, so on a normal connection text never paints in the fallback font and swaps. `block` covers a latin
- * face still loading when that wait gives up: its text stays invisible until the face lands, but only until 3 s after
- * main.ts asked for it (about 1 s past the wait); a face slower than that shows in the fallback font and swaps in.
- */
-
-/*
- * Accented latin beyond Latin-1, fetched only when such a character is rendered (in practice, typed into the terminal),
- * so the first-render wait never covers these two faces. They use swap, not block: while a face is in its block period
- * Firefox hides every line set in this family at that size, not just the new glyphs, for up to 3 s with block and about
- * 100 ms with swap. Declared before the latin faces so that, as in fontsource, the latin faces win the two combining
- * marks (U+0304, U+0308) both subsets carry.
+ * Fragment Mono from @fontsource/fragment-mono 5.3.0, SIL OFL 1.1 (fonts/LICENSE).
+ * index.html preloads the Latin fonts. js/launch.js waits up to 1.1 seconds.
+ * Load Latin Extended on demand for characters typed into the terminal.
+ * Keep Latin last so it supplies the two combining marks shared by both sets.
  */
 @font-face {
     font-family: "Fragment Mono";

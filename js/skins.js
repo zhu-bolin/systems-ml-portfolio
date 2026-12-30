@@ -1,20 +1,9 @@
-// The cursor skins' script hooks (their markup is in index.html, their CSS in styles/cursor.css). Optional: a skin with no
-// moving parts of its own needs none. Runs on import, before hud.js starts, with the page already parsed.
-/* perf: KC_STEPCLOCK, the stepped loops of the cursor skins run from a timer.
-   A stepped loop on a property Chrome cannot animate on the compositor (fill, stroke, background-color, a transform inside
-   an svg) needs a main-thread frame on every vsync for as long as it runs, even with steps(1), and these ran nearly always
-   (the waypoint's also while their glyph was not shown). Each loop is now a class or attribute change per step, made here.
-   KC_STEPCLOCK({ el, attrs, period, at, cuts, key, shown, set }):
-     key(html, cur) returns "" while the old CSS animation would not have existed, and otherwise a string that changes
-       whenever it would have started over; the cycle is `period` ms long and starts `at` ms in (a negative
-       animation-delay) each time the key changes;
-     shown(html, cur), optional, says whether the glyph is on screen: while it is not, the cycle keeps its time and nothing
-       is set;
-     set(i) is called with the index of the last of `cuts` passed (ms into the cycle, ascending, cuts[0] = 0), -1 when off;
-     el and attrs name what else to watch besides html[data-cursor], html's classes, #cur[data-s] and #cur's classes.
-   Nothing loops under reduced motion or ?still (html.calm) or with the native cursor, as before. The timer sleeps while the
-   glyph is not shown, the pointer is off the page or the tab is hidden; the step is worked out from the start time, so it
-   comes back in step. ?slow=N stretches it the way it stretched the animations. */
+// Cursor animations for the skins in index.html and css/cursor.css.
+// KC_STEPCLOCK updates each glyph at its next frame boundary. Hidden glyphs
+// keep their place in the cycle without repainting. Native cursors and
+// reduced motion skip these animations.
+// key() identifies the current cycle. cuts lists frame times in milliseconds.
+// set(i) draws frame i, and set(-1) turns the animation off.
 window.KC_STEPCLOCK = function (o) {
     const html = document.documentElement,
         cur = document.getElementById("cur");

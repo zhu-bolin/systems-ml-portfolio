@@ -4,19 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Bolin Zhu · ML and data engineering</title>
-    <meta name="description" content="Bolin Zhu’s portfolio: machine learning, data engineering and model evaluation. Two experiments with financial language and fraud detection you can try in the browser." />
+    <meta name="description" content="Compare four models on the same 339 sentences from financial news, then see why 95% coverage dropped to 13.9% on fraud cases." />
     <link rel="canonical" href="https://zhu-bolin.github.io/" />
     <meta name="author" content="Bolin Zhu" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#07060b" />
 
-    <!-- What LinkedIn, Discord, iMessage and others show. The addresses have to be absolute. They keep a copy of the picture, so
-         raise the number after ?v= whenever it changes. -->
+    <!-- What LinkedIn previews. Bump ?v= when preview.png changes. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bolin Zhu" />
     <meta property="og:url" content="https://zhu-bolin.github.io/" />
     <meta property="og:title" content="Bolin Zhu · ML and data engineering" />
-    <meta property="og:description" content="Two experiments with financial language and fraud detection you can try in the browser, plus a working terminal." />
+    <meta property="og:description" content="Compare four models on the same 339 sentences from financial news, then see why 95% coverage dropped to 13.9% on fraud cases." />
     <meta property="og:image" content="https://zhu-bolin.github.io/preview.png?v=7" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -24,7 +23,7 @@
     <meta property="og:image:alt" content="A violet monitor showing a woman in profile in front of the Chicago skyline, next to the words Bolin Zhu, ML and data engineering." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Bolin Zhu · ML and data engineering" />
-    <meta name="twitter:description" content="Two experiments with financial language and fraud detection you can try in the browser, plus a working terminal." />
+    <meta name="twitter:description" content="Compare four models on the same 339 sentences from financial news, then see why 95% coverage dropped to 13.9% on fraud cases." />
     <meta name="twitter:image" content="https://zhu-bolin.github.io/preview.png?v=7" />
     <meta name="twitter:image:alt" content="A violet monitor showing a woman in profile in front of the Chicago skyline, next to the words Bolin Zhu, ML and data engineering." />
 
@@ -32,7 +31,7 @@
     <link rel="icon" type="image/svg+xml" href="img/mark.svg" />
     <link rel="apple-touch-icon" href="img/touch-icon.png" />
 
-    <!-- The faces every page paints at once; fetched alongside the scripts so the first render has them. -->
+    <!-- Preload the fonts and portrait for the opening screen. -->
     <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/fragment-mono-latin-400-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/fragment-mono-latin-400-italic.woff2" />
     <link rel="preload" as="image" href="img/avatar.webp" />
@@ -149,18 +148,18 @@
 <div class="filters" role="group" aria-label="Filter log" id="filters"><button type="button" aria-pressed="true" data-f="all"><span class="vis">all</span></button><button type="button" aria-pressed="false" data-f="proj"><span class="vis">proj</span></button><button type="button" aria-pressed="false" data-f="post"><span class="vis">post</span></button><button type="button" aria-pressed="false" data-f="notes"><span class="vis">notes</span></button></div></div>
 <div id="log"><div class="lgroup"><div class="marker"><span>selected work</span><i></i><span class="cnt">2</span></div>
 <a class="row lrow" href="#/projects/sentiment" data-type="proj" data-node="sentiment"><span><span class="date">2026-12</span><span class="meta">NLP</span></span><span><span class="t">Financial sentiment</span><span class="sub">FinBERT got all 45 negative sentences right in this run.</span></span></a>
-<a class="row lrow" href="#/projects/fraud" data-type="proj" data-node="a"><span><span class="date">2026-12</span><span class="meta">risk</span></span><span><span class="t">Fraud coverage</span><span class="sub">I got 95% coverage. Then I checked just the fraud cases.</span></span></a>
+<a class="row lrow" href="#/projects/fraud" data-type="proj" data-node="a"><span><span class="date">2026-12</span><span class="meta">risk</span></span><span><span class="t">Fraud coverage</span><span class="sub">95% coverage overall. Only 13.9% on fraud.</span></span></a>
 </div><div class="lgroup"><div class="marker"><span>field notes</span><i></i><span class="cnt">3</span></div>
 <a class="row lrow" href="#/blog/001" data-type="post" data-node="001"><span><span class="date">2026-12</span><span class="meta">1 min</span></span><span><span class="t">The second request</span><span class="sub">Why was Qwen so slow?</span></span></a>
 <a class="row lrow" href="#/projects" data-type="notes" data-node="s"><span><span class="date">S/</span><span class="meta">hold</span></span><span><span class="t">Retry log<span class="holdcue" aria-hidden="true">hold</span></span><span class="sub"><span class="redact bar" data-q="s" role="img" aria-label="Hold to reveal"></span></span></span></a>
 <a class="row lrow" href="#/projects" data-type="notes" data-node="w"><span><span class="date">W/</span><span class="meta">hold</span></span><span><span class="t">Threshold log<span class="holdcue" aria-hidden="true">hold</span></span><span class="sub"><span class="redact bar" data-q="w" role="img" aria-label="Hold to reveal"></span></span></span></a>
 </div><div class="foot"><span id="logcount">5 entries · selected work</span><span id="logfilter">filter: all</span></div></div></section>
 <section class="page" data-view="projects" hidden><h1 class="prompt" data-fx="type">$ ls -la ~/projects</h1><div><div class="thead-row pgrid"><span>STATE</span><span>DATE</span><span>NAME<span class="x"> · DESCRIPTION</span></span></div>
-<a class="row pgrid" href="#/projects/sentiment" data-node="sentiment"><span><span class="chip inv">LIVE</span></span><span class="date">2026-12</span><span class="nm">NLP/</span><span class="desc">I gave four models the same 339 sentences from financial news. See who got what wrong.</span></a>
-<a class="row pgrid" href="#/projects/fraud" data-node="a"><span><span class="chip inv">LIVE</span></span><span class="date">2026-12</span><span class="nm">Risk/</span><span class="desc">Leave the target at 95% and give fraud its own cutoff. Watch the second bar.</span></a>
+<a class="row pgrid" href="#/projects/sentiment" data-node="sentiment"><span><span class="chip inv">LIVE</span></span><span class="date">2026-12</span><span class="nm">NLP/</span><span class="desc">I gave four models the same 339 sentences. See which ones they missed.</span></a>
+<a class="row pgrid" href="#/projects/fraud" data-node="a"><span><span class="chip inv">LIVE</span></span><span class="date">2026-12</span><span class="nm">Risk/</span><span class="desc">Try giving fraud its own cutoff at 95%. Watch the second bar.</span></a>
 <div class="row pgrid" data-node="s" data-slab="s" data-cur="deny" tabindex="0" role="button"><span><span class="chip out">LOG</span></span><span class="date">--</span><span class="nm">S/<span class="holdcue" aria-hidden="true">hold</span></span><span class="desc">[SCAN] <span class="redact bar" data-q="s" role="img" aria-label="Hold to reveal"></span></span></div><div class="row pgrid" data-node="w" data-slab="w" data-cur="deny" tabindex="0" role="button"><span><span class="chip out">LOG</span></span><span class="date">--</span><span class="nm">W/<span class="holdcue" aria-hidden="true">hold</span></span><span class="desc">[SCAN] <span class="redact bar" data-q="w" role="img" aria-label="Hold to reveal"></span></span></div><div class="foot"><span>2 projects · hold a log or type scan s or scan w</span></div></div></section>
 <section class="page" data-view="blog" hidden><h1 class="prompt" data-fx="type">$ ls -la ~/blog</h1><div><div class="thead-row bgrid"><span>ID</span><span>DATE</span><span>TITLE</span><span>LENGTH</span></div>
-<a class="row bgrid last" href="#/blog/001" data-node="001"><span><span class="chip inv">001</span></span><span class="date">2026-12</span><span class="t">The second request</span><span class="len">1 min</span><span class="sub2">I checked how many times I’d actually called Qwen.</span></a></div><div><h2 class="prompt">$ head ~/blog/001.md</h2><div class="head3" data-cur="text">I had 339 sentences to test. Why was I asking Qwen the same question twice?</div></div></section>
+<a class="row bgrid last" href="#/blog/001" data-node="001"><span><span class="chip inv">001</span></span><span class="date">2026-12</span><span class="t">The second request</span><span class="len">1 min</span><span class="sub2">I was timing two calls for most of the test set.</span></a></div><div><h2 class="prompt">$ head ~/blog/001.md</h2><div class="head3" data-cur="text">I had 339 sentences to test. Why was I asking Qwen the same question twice?</div></div></section>
 <section class="page" data-view="about" hidden><div><h1 class="prompt" data-fx="type">$ cat ~/about/whoami</h1><div class="blk" data-node="whoami" id="profile" data-cur="text"></div></div>
 <div><h2 class="prompt">$ cat ~/about/history</h2><div class="blk" data-node="history" id="historyBio" data-cur="text"></div></div>
 <div class="reading"><a href="Bolin-Zhu-Resume.pdf" target="_blank" rel="noopener">View résumé (PDF)</a></div></section>
@@ -175,7 +174,7 @@
 <div class="rhead"><div class="prompt" data-fx="type">$ cat ~/projects/sentiment/README.md</div><a class="back" href="#/projects">~/projects</a></div>
 <div class="ptitlerow"><div><h1 class="ptitle" data-fx="decode"># Financial sentiment</h1><div class="psub">PyTorch · Hugging Face · DSPy</div></div></div>
 <div class="experiment" id="lab-sentiment"></div>
-<div class="marker" data-wp="method"><span>2026-12</span><i></i><span>method</span></div><div class="reading" data-cur="text"><p>Say a company reports lower costs. The number went down, but that’s good news for the company. I wanted to see how well four models could tell positive, negative and neutral news apart.</p><p>I fine-tuned FinBERT and DistilBERT on 1,581 examples and used GEPA to tune Qwen’s prompt. I kept the same 339 sentences out of training and tuning for the final test.</p></div><div class="marker" data-wp="latency"><span>2026-12</span><i></i><span>latency</span></div><div class="reading" data-cur="text"><p>Qwen took 560 ms per sentence. I checked the logs and realized I was usually timing two calls. Asking for JSON up front brought the median down to 254 ms. <a href="#/blog/001">Why I ended up asking twice</a>.</p></div><div class="marker" data-wp="limits"><span>2026-12</span><i></i><span>limits</span></div><div class="reading" data-cur="text"><p>GPT got seven more right than the FinBERT run here. I’d be careful calling that a win. It’s a small gap, and GPT may have seen this public dataset before. I also timed GPT over the internet, Qwen over local HTTP and both BERT models in the same Python process.</p></div>
+<div class="marker" data-wp="method"><span>2026-12</span><i></i><span>method</span></div><div class="reading" data-cur="text"><p>A drop in costs is usually good news. A drop in revenue usually isn’t. I tested whether four models could tell the difference.</p><p>I fine-tuned FinBERT and DistilBERT on 1,581 examples and used GEPA to tune Qwen’s prompt. I set aside 339 sentences for the final test.</p></div><div class="marker" data-wp="latency"><span>2026-12</span><i></i><span>latency</span></div><div class="reading" data-cur="text"><p>Qwen’s median time was 560 ms. When I checked the logs, I found a second request for 274 of the 339 sentences. Asking for JSON up front cut the median to 254 ms. <a href="#/blog/001">Why I ended up asking twice</a>.</p></div><div class="marker" data-wp="limits"><span>2026-12</span><i></i><span>limits</span></div><div class="reading" data-cur="text"><p>GPT got seven more sentences right than FinBERT. That’s close, and I can’t rule out GPT having seen this public dataset before. The setup also affected timing. I called GPT over the internet, ran Qwen on a local server and timed both BERT models in the same Python process.</p></div>
 <div class="reading"><p><a href="https://github.com/zhu-bolin/financial-llm-eval" target="_blank" rel="noopener">View code and results on GitHub</a></p><p><a href="https://arxiv.org/abs/1307.5336" target="_blank" rel="noopener">Financial PhraseBank</a> · Malo et al. · CC BY-NC-SA 3.0</p></div>
 <div class="marker" data-wp="EOF"><i></i><span>EOF · Bolin Zhu</span><i></i></div><a class="back backend" href="#/projects">~/projects</a></article>
 <article class="readpage" data-view="fraud" hidden>
@@ -183,7 +182,7 @@
 <div class="rhead"><div class="prompt" data-fx="type">$ cat ~/projects/fraud/README.md</div><a class="back" href="#/projects">~/projects</a></div>
 <div class="ptitlerow"><div><h1 class="ptitle" data-fx="decode"># Fraud coverage</h1><div class="psub">NumPy · scikit-learn · MAPIE</div></div></div>
 <div class="experiment" id="lab-fraud"></div>
-<div class="marker" data-wp="method"><span>2026-12</span><i></i><span>method</span></div><div class="reading" data-cur="text"><p>I had about 1.85 million simulated card payments and only 9,651 were fraud. I got 95% coverage overall. When I filtered down to the payments I actually cared about, I got 13.9%.</p><p>Almost every payment was legitimate, so those payments pretty much decided the cutoff. I gave fraud its own cutoff, worked it out in NumPy and checked it against MAPIE. The numbers here use the corrected rank calculation and average 50 calibration splits.</p></div><div class="marker" data-wp="limits"><span>2026-12</span><i></i><span>limits</span></div><div class="reading" data-cur="text"><p>Say someone steals your card and buys something. If the model gives me both answers, “fraud” and “legit,” the right answer is in there. That counts as covered. I still need someone to check the charge.</p><p>At the 95% target, giving fraud its own cutoff brought fraud coverage up to 95.0%. I tried those same cutoffs on the next six months and got 93.1%. At a 99% target, 3.8% of the original payments would need a person to review them.</p></div>
+<div class="marker" data-wp="method"><span>2026-12</span><i></i><span>method</span></div><div class="reading" data-cur="text"><p>Only 9,651 of the 1.85 million simulated card payments were fraudulent. With one cutoff, I got 95% coverage overall and just 13.9% on those 9,651 payments.</p><p>Legitimate payments outnumbered fraud by about 190 to 1, so they drove the shared cutoff. I calculated separate cutoffs in NumPy and checked them against MAPIE. The results use the corrected rank calculation and average over 50 calibration splits.</p></div><div class="marker" data-wp="limits"><span>2026-12</span><i></i><span>limits</span></div><div class="reading" data-cur="text"><p>If the model returns both “fraud” and “legit,” it gets credit for covering the right answer. Someone still has to check the charge. If it returns neither, that counts as a miss.</p><p>With separate cutoffs and a 95% target, fraud coverage rose to 95.0%. I kept the cutoffs fixed and got 93.1% on the next six months of payments. At a 99% target, 3.8% of the original payments would need review.</p></div>
 <div class="reading"><p><a href="https://github.com/zhu-bolin/conformal-fraud-detection" target="_blank" rel="noopener">View code and results on GitHub</a></p><p>Simulated card transactions · class-conditional and marginal conformal prediction</p></div>
 <div class="marker" data-wp="EOF"><i></i><span>EOF · Bolin Zhu</span><i></i></div><a class="back backend" href="#/projects">~/projects</a></article>
 <article class="readpage" data-view="post001" hidden>

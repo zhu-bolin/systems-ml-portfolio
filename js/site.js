@@ -7,14 +7,14 @@ const biography=[
 const background=[
  "I start my master’s in computer science at UIUC in January 2027. I’m doing the Chicago program and plan to finish in May 2028.",
  "I did my undergrad at Illinois Tech. I made the Dean’s List and graduated in August 2026 with a B.S. in data science and a 3.68 GPA.",
- "First Response · May – Jul 2026. I co-led seven developers on this class project at Illinois Tech. We had to get readings from our sensors onto a website for first responders. I gave the weekly updates and drafted our technical paper.",
- "Roblox · May 2025 – Jul 2026. A friend and I made two games that have over 440,000 visits between them. I worked on saves, shops and leaderboards in Luau. In Sell Apple Juice, I also wrote the code that figures out how much money you made while you were offline."
+ "First Response · May – Jul 2026. At Illinois Tech, I co-led a team of seven developers. Our job was to get sensor readings onto a site for first responders. I gave the weekly updates and wrote the first draft of our technical paper.",
+ "Roblox · May 2025 – Jul 2026. A friend and I made two games that have over 440,000 visits between them. I worked on saves, shops and leaderboards in Luau. If you’ve played Sell Apple Juice, I wrote the part that figures out how much you earned while you were gone."
 ];
 const journal=[
- "I used GEPA to tune Qwen’s prompt and got the accuracy up from 79.4% to 91.2%. Then I looked at the time.",
- "560 ms for one sentence? I checked the requests. On 274 of the 339 sentences, DSPy couldn’t read the first reply. So it asked Qwen the same question again, this time asking for JSON. I’d timed both calls.",
- "At that point I figured I might as well ask for JSON the first time. The retries went away and the median dropped to 254 ms.",
- "I got 308 right instead of 309. So which sentence did I lose? Turns out Qwen fixed one mistake and made two new ones."
+ "I tuned Qwen’s prompt with GEPA and got the accuracy up from 79.4% to 91.2%. Then I checked the time.",
+ "560 ms for one sentence? I checked the logs. DSPy couldn’t parse Qwen’s first reply on 274 of the 339 sentences, so it tried again and asked for JSON. I’d timed both calls.",
+ "I tried asking for JSON the first time. The retries went away and the median dropped to 254 ms.",
+ "I got 308 right instead of 309. I went looking for the one sentence that changed and found three. Qwen fixed one mistake and made two new ones."
 ];
 const contactMail="bolinzhu701@gmail.com";
 const SITE_VIEWS={};

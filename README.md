@@ -1,33 +1,19 @@
 # Bolin Zhu's portfolio
 
-https://zhu-bolin.github.io/
+[Live site](https://zhu-bolin.github.io/) · [Résumé](Bolin-Zhu-Resume.pdf)
 
-![The home screen: a map of folders around a portrait, with a project log on the right](art/home.png)
+Click around or press `/` for the terminal. Try `fraud 95 shared`, then `fraud 95 separate`. Watch the second bar.
 
-A portfolio you walk through like a small file system. It holds two machine learning projects with the results drawn from their saved outputs, a field note, and an about page.
+![My portfolio home screen with the project log open](art/home.png)
 
-## What it does
+## [Fraud coverage](https://zhu-bolin.github.io/#/projects/fraud)
 
-- Seven pages on one map. Get around by clicking, tapping, arrow keys, number keys or typing.
-- A terminal with files, history and tab completion. Press `/`, then try `help`, `cd fraud`, `model jsn` or `scan s`.
-- Hold one of the hatched logs to read it.
-- Optional sound (off by default) and four cursors.
-- Respects reduced motion, and works by keyboard alone.
+I got 95% coverage across all payments. On fraud alone, I got 13.9%. I gave fraud its own cutoff and coverage jumped to 95.0%. When I tried those same cutoffs on the next six months of payments, I got 93.1%.
 
-## Projects
+[Code and results](https://github.com/zhu-bolin/conformal-fraud-detection)
 
-**[Financial sentiment](https://zhu-bolin.github.io/#/projects/sentiment)** compares six runs on the same 339 sentences from financial news. Each square is one sentence, right or wrong. Code: [financial-llm-eval](https://github.com/zhu-bolin/financial-llm-eval)
-
-| Command | Run | Correct of 339 | Median time |
-| --- | --- | ---: | ---: |
-| `model fin` | FinBERT, fine-tuned | 324 | 9 ms |
-| `model dis` | DistilBERT, fine-tuned | 321 | 6 ms |
-| `model gpt` | gpt-5.4-mini | 331 | 700 ms |
-| `model one` | Qwen, one-line prompt | 269 | 284 ms |
-| `model tun` | Qwen, tuned prompt | 309 | 560 ms |
-| `model jsn` | Qwen, tuned prompt, JSON | 308 | 254 ms |
-
-**[Fraud coverage](https://zhu-bolin.github.io/#/projects/fraud)** shows how often the right label is among the options, for all payments and for fraud alone, with one shared cutoff or a separate one for fraud. Code: [conformal-fraud-detection](https://github.com/zhu-bolin/conformal-fraud-detection)
+<details>
+<summary>Results by cutoff</summary>
 
 | Command | All payments | Fraud | Fraud, next six months | Both labels | Neither label |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -38,27 +24,39 @@ A portfolio you walk through like a small file system. It holds two machine lear
 | `fraud 99 shared` | 99.0% | 42.5% | 36.6% | 0.0% | 1.0% |
 | `fraud 99 separate` | 99.0% | 99.1% | 98.6% | 3.8% | 0.0% |
 
-## Run it
+</details>
 
-Plain HTML, CSS and JavaScript, with no framework, packages or build step. GitHub Pages serves this folder as it is.
+## [Financial sentiment](https://zhu-bolin.github.io/#/projects/sentiment)
+
+I tested four models on the same 339 sentences from financial news. Qwen’s median time was 560 ms. I checked the logs and realized I was timing two calls for 274 of those sentences. Asking for JSON up front cut the median to 254 ms and cost me one correct answer.
+
+[Code and results](https://github.com/zhu-bolin/financial-llm-eval) · [Why Qwen needed a second try](https://zhu-bolin.github.io/#/blog/001)
+
+<details>
+<summary>All six runs</summary>
+
+| Command | Run | Correct of 339 | Median time |
+| --- | --- | ---: | ---: |
+| `model fin` | FinBERT, fine-tuned | 324 | 9 ms |
+| `model dis` | DistilBERT, fine-tuned | 321 | 6 ms |
+| `model gpt` | gpt-5.4-mini | 331 | 700 ms |
+| `model one` | Qwen, one-line prompt | 269 | 284 ms |
+| `model tun` | Qwen, tuned prompt | 309 | 560 ms |
+| `model jsn` | Qwen, tuned prompt, JSON | 308 | 254 ms |
+
+</details>
+
+## Run locally
+
+The site uses plain HTML, CSS and JavaScript. The demos read saved results from `js/results.js`, so you don't need to run the models.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/.
+Open [localhost:8000](http://localhost:8000/). With the server running, use `python3 tools/check.py` to test the routes, demos and terminal. The tests need [Playwright](https://playwright.dev/python/) and Google Chrome.
 
-`python3 tools/export.py` writes the whole site as one offline file, `build/Bolin-Zhu-Systems-ML.html`. `python3 tools/check.py` opens the site in Chrome and checks every page, the numbers above and the terminal. It needs [Playwright](https://playwright.dev/python/).
-
-| Path | What's there |
-| --- | --- |
-| `index.html`, `js/site.js` | Page text, links, folders and terminal files |
-| `js/results.js`, `js/experiments.js` | Saved results and the two demos |
-| `js/map.js`, `js/launch.js` | Map, page changes, terminal, sound and opening |
-| `js/skins.js`, `css/cursor.css` | Cursors |
-| `css/` | Colors, layout and type |
-| `art/` | Full-size portrait and the picture above |
-| `tools/` | Offline export, checks and the link preview image |
+To make an offline copy, run `python3 tools/export.py`. It writes `build/Bolin-Zhu-Systems-ML.html`.
 
 ## Credits
 

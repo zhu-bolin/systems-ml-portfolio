@@ -1,0 +1,2504 @@
+/* host parts a skin may restyle under its own scope. All of them follow --cs. */
+/* afterimages: only on fast moves */
+#ghosts i {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: calc(10px * var(--cs));
+    height: calc(10px * var(--cs));
+    pointer-events: none;
+    z-index: 59;
+    opacity: 0;
+    will-change: transform, opacity;
+    background: linear-gradient(135deg, var(--color-text) 0 50%, transparent 50%);
+}
+html:not(.hudcur) #ghosts {
+    display: none;
+}
+@keyframes kc-blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+#brk i {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: calc(7px * var(--cs));
+    height: calc(7px * var(--cs));
+    width: round(calc(7px * var(--cs)), 1px);
+    height: round(calc(7px * var(--cs)), 1px);
+    border: 0 solid var(--color-dim);
+    will-change: transform;
+}
+#brk i:nth-child(1) {
+    border-left-width: 1px;
+    border-top-width: 1px;
+}
+#brk i:nth-child(2) {
+    border-right-width: 1px;
+    border-top-width: 1px;
+}
+#brk i:nth-child(3) {
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+}
+#brk i:nth-child(4) {
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+}
+/* pre-lock: within reach of a target the brackets lean toward it, one shade up from idle, before the pointer arrives */
+#brk.pre i {
+    border-color: var(--color-text);
+}
+#brk.lock i {
+    border-color: var(--color-bright);
+    filter: drop-shadow(0 0 3px rgba(239, 232, 255, 0.8));
+}
+#brk.snap i {
+    animation: kc-snap 0.2s steps(1) 1;
+}
+@keyframes kc-snap {
+    0% {
+        border-color: #fff;
+        filter: drop-shadow(0 0 6px #fff);
+        width: calc(11px * var(--cs));
+        height: calc(11px * var(--cs));
+    }
+    50% {
+        border-color: var(--color-dim);
+    }
+    100% {
+        border-color: var(--color-bright);
+    }
+}
+#brk.press i {
+    border-color: #fff;
+}
+#brk.press i:nth-child(1) {
+    border-left-width: 2px;
+    border-top-width: 2px;
+}
+#brk.press i:nth-child(2) {
+    border-right-width: 2px;
+    border-top-width: 2px;
+}
+#brk.press i:nth-child(3) {
+    border-left-width: 2px;
+    border-bottom-width: 2px;
+}
+#brk.press i:nth-child(4) {
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+}
+#brk.deny i {
+    border-color: var(--color-text);
+    border-style: dashed;
+    filter: none;
+    animation: kc-blink2 0.5s steps(1) infinite;
+}
+#brk.hide {
+    opacity: 0;
+}
+#tag {
+    font-size: calc(11px * var(--cs));
+    line-height: calc(15px * var(--cs));
+    padding: 0 calc(5px * var(--cs));
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+}
+#tag.deny {
+    background: var(--color-bg);
+    color: var(--color-text);
+    outline: 1px dashed var(--color-dim);
+}
+#fx i {
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: var(--color-bright);
+    box-shadow: 0 0 6px rgba(239, 232, 255, 0.8);
+}
+#fx b {
+    position: fixed;
+    left: -13px;
+    top: -13px;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--color-bright);
+}
+
+/* press + acquire feedback shared by pointer and keys */
+.hit,
+.node.hit .lbl {
+    animation: kc-hit 0.15s steps(1) 1 !important;
+}
+.node.hit {
+    animation: none !important;
+}
+.monitor.hit {
+    animation: kc-surge 0.3s steps(1) 1 !important;
+}
+@keyframes kc-hit {
+    0%,
+    66% {
+        background-color: var(--color-bg);
+        filter: invert(1) hue-rotate(180deg);
+    }
+    33%,
+    100% {
+        filter: none;
+    }
+}
+/* a chip that is already inverse (the picked start, the active filter) would blank out under kc-hit: it blinks the other way */
+.startrow button[aria-pressed="true"].hit,
+.filters button[aria-pressed="true"].hit {
+    animation: kc-go 0.18s steps(1) 1 !important;
+}
+/* one acquisition language: whatever takes the lock (a node, a slab, the portrait, a pane row, a filter, a title-bar button,
+   a footer link, a back link) answers with the same two-step flash, once, by pointer or by focus. The brackets, the tag and
+   the pending command in the console line are the rest of the sentence. */
+:where(.acqf):not(:where(.node, .monitor)) {
+    animation: kc-acq 0.16s steps(2) 1;
+}
+:where(.node.acqf) .lbl {
+    animation: kc-acq 0.16s steps(2) 1;
+}
+:where(.monitor.acqf) {
+    animation: kc-acq-soft 0.16s steps(2) 1;
+} /* the picture is already the brightest thing on the map */
+@keyframes kc-acq-soft {
+    from {
+        filter: brightness(1.35);
+    }
+    to {
+        filter: none;
+    }
+}
+.monitor:hover,
+.monitor.acq {
+    border-color: var(--color-dim);
+}
+@keyframes kc-acq {
+    from {
+        filter: brightness(2);
+    }
+    to {
+        filter: none;
+    }
+}
+.tk {
+    display: inline-block;
+    white-space: pre;
+    height: 22px;
+    height: 1lh;
+    overflow: hidden;
+    overflow: clip;
+    vertical-align: top;
+    clip-path: inset(calc((1lh - 1.2em) / 2 + 0.18em) 0);
+} /* the band is the digit glyph box: ascent 0.95em, digit height 0.73em */
+.tk b {
+    display: block;
+    font-weight: 400;
+}
+html.kick .ov.scan::after {
+    animation: kc-kick 0.2s steps(4) 1;
+}
+.ov.scan::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: rgba(239, 232, 255, 0.1);
+    opacity: 0;
+}
+@keyframes kc-kick {
+    from {
+        transform: translateY(12vh);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(88vh);
+        opacity: 1;
+    }
+}
+/* the bezel answers a confirm: the frame edge nearest the target blinks, with a bright notch where the target projects onto it */
+#bz {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: 29;
+    pointer-events: none;
+}
+#bz i,
+#bz b {
+    position: fixed;
+    left: 0;
+    top: 0;
+    opacity: 0;
+}
+#bz i {
+    background: var(--color-dim);
+}
+#bz b {
+    background: var(--color-bright);
+    box-shadow: 0 0 6px rgba(239, 232, 255, 0.9);
+}
+#bz.go i,
+#bz.go b {
+    animation: kc-bz 0.18s steps(1) 1 both;
+}
+@keyframes kc-bz {
+    0% {
+        opacity: 1;
+    }
+    34% {
+        opacity: 0.3;
+    }
+    67% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+/* a command points at what it talks about: .pt is the plain highlight (a cut on, a cut off), .ping and .pulse are its motion */
+.node.pt .nm,
+.footer a.pt,
+.opt.pt .v,
+.row.pt .nm {
+    color: var(--color-bright);
+    text-decoration: underline;
+}
+.row.pt {
+    background: var(--color-hover);
+}
+.node.pt .dot .b {
+    stroke: var(--color-bright);
+}
+.road.pt {
+    stroke: var(--color-bright);
+    stroke-dasharray: none;
+}
+.monitor.pt {
+    border-color: var(--color-bright);
+}
+.motd.pt,
+.hud-status.pt dt,
+.hud-read .pt {
+    color: var(--color-bright);
+}
+:where(.node.ping) .ring {
+    animation: kc-ring 0.42s var(--ease) 1 both;
+}
+:where(.node.ping) .lbl {
+    animation: kc-go 0.36s steps(1) 1;
+}
+:where(.ping):not(:where(.node, .monitor)) {
+    animation: kc-acq 0.16s steps(2) 2;
+}
+.road.pulse {
+    animation: kc-roadpulse 0.54s steps(1) 1;
+}
+@keyframes kc-roadpulse {
+    0%,
+    40%,
+    80% {
+        stroke: var(--color-bright);
+        stroke-width: 2;
+        stroke-dasharray: none;
+    }
+    20%,
+    60% {
+        stroke: var(--color-placeholder);
+        stroke-width: 1;
+    }
+}
+
+/* ---------- title screen, then the world assembles around the portrait ---------- */
+.app.title .titlebar,
+.app.title .console,
+.app.title .footer,
+.app.title .panewrap,
+.app.title .stage > .hud,
+.app.title #nodes,
+.app.title svg.roads,
+.app.title .player,
+.app.title #zone,
+.app.title #fog,
+.app.title .sweep,
+.app.title #pkts,
+.app.title .xh {
+    opacity: 0;
+    pointer-events: none;
+}
+.app.title .stage,
+.app.booting .stage {
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
+}
+.app.title .stage {
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--tk, 1.6));
+}
+.app.booting .stage {
+    transition: transform 0.48s var(--ease);
+}
+.app.title .hub .tx-h {
+    visibility: hidden;
+}
+.app.title .hub .tx-h.on {
+    visibility: visible;
+}
+.app.booting .road {
+    stroke-dasharray: calc(var(--len) * 1px + 2px);
+    animation: kc-draw 0.5s var(--ease) both;
+}
+.app.booting .road[data-depth="1"] {
+    animation-delay: 0.08s;
+}
+.app.booting .road[data-depth="2"] {
+    animation-delay: 0.4s;
+}
+@keyframes kc-draw {
+    from {
+        stroke-dashoffset: calc(var(--len) * 1px + 2px);
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+.app.booting .node {
+    animation: kc-blinkin 0.3s steps(1) both;
+}
+.app.booting .node[data-depth="1"] {
+    animation-delay: 0.36s;
+}
+.app.booting .node[data-depth="2"] {
+    animation-delay: 0.66s;
+}
+.app.booting .titlebar,
+.app.booting .console,
+.app.booting .footer {
+    animation: kc-blinkin 0.3s steps(1) 0.2s both;
+}
+.app.booting .hud-nav {
+    animation: kc-blinkin 0.3s steps(1) 0.45s both;
+}
+.app.booting .hud-status {
+    animation: kc-blinkin 0.3s steps(1) 0.6s both;
+}
+.app.booting .hud-read {
+    animation: kc-blinkin 0.3s steps(1) 0.75s both;
+}
+.app.booting .panewrap {
+    animation: kc-blinkin 0.01s steps(1) 0.3s both;
+}
+.app.booting #fog,
+.app.booting .player,
+.app.booting #zone,
+.app.booting #pkts {
+    animation: kc-blinkin 0.2s steps(1) 0.8s both;
+}
+/* map <-> rail: the world powers down in two steps, cuts to its new shape, and is redrawn the way it was at boot */
+.app.foldout #nodes,
+.app.foldout svg.roads,
+.app.foldout #zone,
+.app.foldout #fog,
+.app.foldout .stage > .hud {
+    animation: kc-pdown 0.12s steps(1) both;
+}
+.app.foldout .sheet {
+    display: none;
+}
+.app.foldout[data-proj="tree"] .hud-nav {
+    display: none;
+}
+@keyframes kc-pdown {
+    0% {
+        opacity: 1;
+    }
+    34% {
+        opacity: 0.35;
+    }
+    67%,
+    100% {
+        opacity: 0;
+    }
+}
+.app.foldin .road {
+    stroke-dasharray: calc(var(--len) * 1px + 2px);
+    animation: kc-draw 0.3s var(--ease) both;
+    animation-delay: calc(var(--dp, 1) * 60ms - 60ms);
+}
+.app.foldin .node {
+    animation: kc-blinkin 0.22s steps(1) both;
+    animation-delay: calc(var(--dp, 1) * 70ms - 30ms);
+}
+.app.foldin .stage > .hud,
+.app.foldin #fog {
+    animation: kc-blinkin 0.22s steps(1) 0.08s both;
+}
+.app.foldout .player,
+.app.foldout #trail,
+.app.foldout #pkts {
+    visibility: hidden;
+}
+@keyframes kc-blinkin {
+    0% {
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+    }
+    55% {
+        opacity: 0.25;
+    }
+    80%,
+    100% {
+        opacity: 1;
+    }
+}
+
+.tframe {
+    position: fixed;
+    inset: 28px;
+    pointer-events: none;
+    z-index: 26;
+    display: none;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--color-dim);
+}
+.app.title ~ .tframe {
+    display: block;
+}
+.tframe i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid var(--color-dim);
+    animation: kc-zin 0.5s var(--ease) 0.1s both;
+}
+.tframe i:nth-child(1) {
+    left: 0;
+    top: 0;
+    border-left-width: 1px;
+    border-top-width: 1px;
+    --zx: -18px;
+    --zy: -18px;
+}
+.tframe i:nth-child(2) {
+    right: 0;
+    top: 0;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    --zx: 18px;
+    --zy: -18px;
+}
+.tframe i:nth-child(3) {
+    left: 0;
+    bottom: 0;
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+    --zx: -18px;
+    --zy: 18px;
+}
+.tframe i:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    --zx: 18px;
+    --zy: 18px;
+}
+.tframe > span {
+    position: absolute;
+    bottom: 12px;
+    animation: kc-blinkin 0.3s steps(1) 0.5s both;
+}
+.tframe span {
+    white-space: nowrap;
+}
+.tframe .l {
+    left: 20px;
+    color: var(--color-text);
+}
+.tframe .r {
+    right: 20px;
+}
+.pressany .k::before {
+    content: "\25B8";
+    margin-right: 1ch;
+}
+.pressany.go .k::before {
+    content: none;
+}
+.tframe > span.j {
+    left: 20px;
+    top: 12px;
+    bottom: auto;
+    white-space: pre;
+}
+.tframe > span.j.stop {
+    color: var(--color-bright);
+    animation: kc-go 0.18s steps(1) 1;
+}
+/* the secret: every road runs home */
+.app.allroads .road:not(.shut) {
+    stroke: var(--color-bright);
+    stroke-dasharray: 5 4;
+    animation: kc-march-rev 0.3s linear infinite;
+}
+.app.allroads .node:not([data-kind="lock"]) .dot {
+    background: var(--color-bright);
+}
+.app.allroads .motd {
+    color: var(--color-bright);
+    text-shadow: var(--glow-bright);
+}
+/* and what stays once every slab is open: the line under the portrait is lit for good */
+.app.cleared .motd {
+    color: var(--color-bright);
+}
+.app.allroads .glitch1,
+.app.allroads .glitch2 {
+    animation-duration: 0.7s;
+}
+
+@keyframes kc-vroll {
+    0%,
+    90%,
+    100% {
+        transform: translateY(0);
+    }
+    91% {
+        transform: translateY(-14%);
+    }
+    92% {
+        transform: translateY(-55%);
+    }
+    93% {
+        transform: translateY(-100%);
+    }
+    93.01% {
+        transform: translateY(100%);
+    }
+    94% {
+        transform: translateY(42%);
+    }
+    95% {
+        transform: translateY(8%);
+    }
+    96% {
+        transform: translateY(0);
+    }
+}
+@keyframes kc-glitch1 {
+    0%,
+    100% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+    20% {
+        opacity: 0;
+    }
+    21% {
+        transform: translateX(-14px);
+        opacity: 1;
+    }
+    23% {
+        transform: translateX(10px);
+    }
+    25% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+    70% {
+        opacity: 0;
+    }
+    71% {
+        transform: translateX(18px);
+        opacity: 1;
+    }
+    73% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+}
+@keyframes kc-glitch2 {
+    0%,
+    100% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+    40% {
+        opacity: 0;
+    }
+    41% {
+        transform: translateX(12px);
+        opacity: 1;
+    }
+    43% {
+        transform: translateX(-8px);
+    }
+    45% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+    88% {
+        opacity: 0;
+    }
+    89% {
+        transform: translateX(-16px);
+        opacity: 1;
+    }
+    91% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+}
+@keyframes kc-split {
+    0%,
+    100% {
+        transform: translateX(1px);
+    }
+    10% {
+        transform: translateX(1px);
+    }
+    11% {
+        transform: translateX(4px);
+    }
+    13% {
+        transform: translateX(-3px);
+    }
+    15% {
+        transform: translateX(1px);
+    }
+    54% {
+        transform: translateX(1px);
+    }
+    55% {
+        transform: translateX(-5px);
+    }
+    56% {
+        transform: translateX(3px);
+    }
+    58% {
+        transform: translateX(1px);
+    }
+}
+@keyframes kc-scanscroll {
+    from {
+        background-position: 0 0;
+    }
+    to {
+        background-position: 0 3px;
+    }
+}
+@keyframes kc-scancrawl {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(3px);
+    }
+} /* perf: kc-scanscroll as a transform, for .monitor.whole .mscan */
+@keyframes kc-grain {
+    0% {
+        transform: translate(0, 0);
+    }
+    25% {
+        transform: translate(-30px, 20px);
+    }
+    50% {
+        transform: translate(40px, -10px);
+    }
+    75% {
+        transform: translate(-10px, -40px);
+    }
+    100% {
+        transform: translate(20px, 30px);
+    }
+} /* perf: kc-noise's offsets as a transform, for .grain */
+@keyframes kc-noise {
+    0% {
+        background-position: 0 0;
+    }
+    25% {
+        background-position: -30px 20px;
+    }
+    50% {
+        background-position: 40px -10px;
+    }
+    75% {
+        background-position: -10px -40px;
+    }
+    100% {
+        background-position: 20px 30px;
+    }
+}
+@keyframes kc-flicker {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    4% {
+        opacity: 0.09;
+    }
+    5% {
+        opacity: 0;
+    }
+    27% {
+        opacity: 0.05;
+    }
+    28% {
+        opacity: 0;
+    }
+    61% {
+        opacity: 0.12;
+    }
+    62% {
+        opacity: 0;
+    }
+    63% {
+        opacity: 0.04;
+    }
+    64% {
+        opacity: 0;
+    }
+}
+@keyframes kc-shutter {
+    from {
+        transform: scaleY(1);
+    }
+    to {
+        transform: scaleY(0);
+    }
+}
+
+/* ---------- reduced motion / still: cuts, no loops, native cursor under reduced motion ---------- */
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+    animation: none !important;
+    transition: none !important;
+}
+html.calm .shutterTop,
+html.calm .shutterBottom,
+html.calm .xh,
+html.calm .sweep,
+html.calm #pkts,
+html.calm .player .r,
+html.calm .tx,
+html.calm #ghosts {
+    display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .shutterTop,
+    .shutterBottom,
+    .xh,
+    .sweep,
+    #pkts,
+    .player .r,
+    .tx,
+    #ghosts {
+        display: none !important;
+    }
+}
+
+/* ---------- finger-sized targets ----------
+   html.fat is set where a target has to be 44px: in the stacked and side-by-side frames (whatever the pointer), and on the desk
+   when the primary pointer is coarse. A control keeps its small terminal look (.vis) and gets a finger-sized box around it. */
+.opt .vis,
+.termbtn .vis,
+.filters button .vis {
+    display: contents;
+}
+html.fat .titlebar {
+    padding-block: 0;
+}
+html.fat .opt,
+html.fat .termbtn {
+    border: 0;
+    background: none;
+    padding: 0 4px;
+    min-height: 44px;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+html.fat .opt .vis,
+html.fat .termbtn .vis {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    white-space: nowrap;
+    padding: 2px 9px;
+    border: 1px solid var(--color-frame);
+}
+html.fat .opt:hover,
+html.fat .termbtn:hover,
+html.fat .opt.acq,
+html.fat .termbtn.acq {
+    background: none;
+}
+html.fat .opt:hover .vis,
+html.fat .termbtn:hover .vis,
+html.fat .opt.acq .vis,
+html.fat .termbtn.acq .vis {
+    background: var(--color-hover);
+    border-color: var(--color-dim);
+}
+html.fat .filters {
+    gap: 0;
+    margin: -11px -8px -11px auto;
+}
+html.fat .filters button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 3px;
+}
+html.fat .filters button .vis {
+    display: inline;
+    padding: 0 8px;
+}
+html.fat .filters button[aria-pressed="true"] {
+    background: none;
+    color: var(--color-dim);
+    text-shadow: var(--glow);
+}
+html.fat .filters button[aria-pressed="true"] .vis {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+html.fat .row {
+    min-height: 44px;
+    align-content: center;
+}
+html.fat .footer .links a {
+    padding: 11px 0;
+}
+html.fat .hud-nav nav {
+    margin-top: 0;
+}
+html.fat .hud-nav a {
+    padding: 11px 6px;
+}
+html.fat .term .thead {
+    align-items: center;
+}
+html.fat .term .thead button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0 0 16px;
+    margin: -11px 0;
+}
+html.fat .rhead .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0 0 16px;
+    margin: -11px 0;
+}
+html.fat [data-view="missing"] .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin: -11px 0;
+}
+html.fat .gauge .wp {
+    padding-block: 12px;
+}
+html.fat .pressany .startrow button {
+    padding-block: 11px;
+}
+html.fat .pressany .startrow button[aria-pressed="true"] {
+    background: linear-gradient(var(--color-text), var(--color-text)) center / 100% calc(100% - 22px) no-repeat;
+} /* the box is a finger's; the highlight stays the height of the line */
+html.fat .app[data-proj="tree"] .node .lbl {
+    padding-block: 9px;
+    translate: 0 -9px;
+}
+html.fat .app[data-proj="tree"] .node::before {
+    inset: -22px;
+    width: auto;
+    height: auto;
+}
+html.fat .app[data-proj="map"]:not([data-split]) .node::before {
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
+}
+html.fat .app[data-proj="map"]:not([data-split]) .node .lbl::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    translate: 0 -50%;
+}
+html.fat .app:not([data-split]) {
+    --console-h: max(calc(38px * var(--ui)), 48px);
+    --footer-h: max(calc(35px * var(--ui)), 45px);
+}
+html.fat .console input {
+    align-self: stretch;
+    min-height: 44px;
+}
+html.fat .app:not([data-split]) .hub .name {
+    position: relative;
+}
+html.fat .app:not([data-split]) .hub .name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    translate: 0 -50%;
+}
+html.fat #zone b {
+    font-size: max(12px, calc(11px * max(1, var(--u))));
+}
+/* for a finger the small print on the map never drops under 12px: captions, chips, notes, the exits' arrows, a decoded quote, the rail's slab */
+html.fat .stage {
+    --f12: max(12px, calc(12px * var(--u)));
+}
+html.fat .node[data-kind="fog"] .note .n2 {
+    font-size: max(12px, calc(11px * var(--u)));
+}
+html.fat .app[data-proj="tree"] .node[data-kind="fog"] .note {
+    font-size: 12px;
+}
+html.fat .console input {
+    font-size: 16px;
+} /* 16px, so a phone does not zoom the page when the line takes the focus */
+@media (pointer: coarse) {
+    .console input {
+        font-size: 16px;
+    }
+}
+
+/* ---------- gesture ownership: who gets a touch ----------
+   The map window: a tap, or a hold on a slab, and nothing else. No browser pan, so a hold is never taken away; pinch zoom stays.
+   The pane owns vertical pans. The chip row pans sideways. Bars and buttons are taps. Reading copy can always be selected. */
+.stage {
+    touch-action: pinch-zoom;
+}
+.app[data-proj="tree"]:not([data-split]) .stage {
+    touch-action: pan-y pinch-zoom;
+}
+.pane,
+.scrollback {
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior: contain;
+}
+.titlebar,
+.console,
+.footer,
+.strip,
+#tcard {
+    touch-action: manipulation;
+}
+html.touch .row[data-slab],
+html.touch .row.lrow[data-type="proj"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+/* a stage that pans by drag: the drag moves the map, it does not select the words on it */
+.app.pan .stage,
+.app.panning .stage {
+    -webkit-user-select: none;
+    user-select: none;
+}
+html.fat .stage,
+html.touch .stage,
+#tcard,
+.chips {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.reading {
+    -webkit-user-select: text;
+    user-select: text;
+}
+.ph img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+#probe {
+    position: fixed;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+    padding: var(--sat) var(--sar) var(--sab) var(--sal);
+}
+
+/* ---------- parts that only exist in the split frames, or only for a finger ---------- */
+#mapbtn,
+.strip,
+.rbar,
+.backend,
+.pfoot,
+#runbtn,
+.say,
+#tcard[hidden],
+.hints .th {
+    display: none;
+}
+.titlebar .scanro {
+    display: none;
+    color: var(--color-bright);
+    white-space: nowrap;
+}
+.titlebar.scanning .path,
+.titlebar.scanning .hud-read {
+    display: none;
+}
+.titlebar.scanning .scanro {
+    display: block;
+}
+.titlebar.scanning.drain .scanro {
+    color: var(--color-dim);
+}
+.titlebar.scanning.done .scanro {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+    padding: 0 6px;
+}
+/* a finger has no hover: its console hints are its own two verbs */
+html.touch .app[data-mode="map"]:not(.term-open) .hints .th {
+    display: inline;
+}
+html.touch .hints > span:not(.th) {
+    display: none !important;
+}
+/* nor does it have keys: the wording that names one steps out, and so does the chrome that only a mouse can move */
+#termclose .kbd {
+    margin-right: 1ch;
+}
+html.touch .termbtn .key,
+html.touch .term .thead .opt2,
+html.touch #termclose .kbd,
+html.touch #curbtn:disabled {
+    display: none;
+}
+html.touch .hud-read dl > div:last-child {
+    display: none;
+}
+/* the verb, shown not told: until the first scan lands the first slab wears a small label that pulses in three calm steps */
+.holdcue {
+    display: none;
+    padding: 0 5px;
+    font-size: 12px;
+    line-height: 16px;
+    font-style: normal;
+    background: var(--color-bg);
+    color: var(--color-bright);
+    box-shadow: inset 0 0 0 1px var(--color-dim);
+    text-shadow: none;
+    white-space: nowrap;
+    pointer-events: none;
+}
+html.touch .app.teach .holdcue {
+    display: inline-block;
+    animation: kc-cue 1.8s steps(1) infinite;
+}
+html.touch .app.teach .row .holdcue {
+    margin-left: 8px;
+    vertical-align: 1px;
+}
+#mapcue {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+}
+html.touch .app.teach.holding #mapcue,
+html.touch .app.teach[data-proj="tree"] #mapcue,
+html.touch .app.teach.title #mapcue,
+html.touch .app.teach.booting #mapcue,
+html.touch .app.teach.tween #mapcue,
+#mapcue.off {
+    display: none;
+}
+@keyframes kc-cue {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    34% {
+        opacity: 0.7;
+    }
+    67% {
+        opacity: 0.4;
+    }
+}
+.row.lit {
+    background: var(--color-hover);
+    box-shadow: inset 2px 0 0 var(--color-bright);
+}
+/* what ls lists is a row of keys, not just text (printed that way for a finger and in the split frames) */
+.scrollback > div.kv {
+    padding-left: var(--kw, 10ch);
+    text-indent: calc(-1 * var(--kw, 10ch));
+}
+.scrollback > div.toks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1ch;
+    white-space: pre;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.scrollback .tok {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    margin-left: -8px;
+    color: var(--color-bright);
+    text-decoration: underline;
+    text-decoration-color: var(--color-dim);
+    text-underline-offset: 4px;
+    white-space: pre;
+}
+.scrollback .toks .rest {
+    color: var(--color-dim);
+    white-space: pre-wrap;
+    min-width: 0;
+    flex: 1 1 12ch;
+}
+/* quick commands: what tab, the arrows and the number keys do on a keyboard */
+.chips {
+    display: none;
+    position: relative;
+    overflow-x: auto;
+    padding: 0 max(8px, var(--sar)) 0 max(8px, var(--sal));
+    border-top: 1px solid var(--color-hairline);
+    background: var(--color-bg);
+    touch-action: pan-x pinch-zoom;
+    scrollbar-width: none;
+    z-index: 21;
+}
+.chips::-webkit-scrollbar {
+    display: none;
+}
+/* more keys past an edge: the row fades out at that edge (swipe or scroll it). A veil over the keys, not a mask on the row: the row's own ground has to stay solid, the page is under it. */
+.chips::before,
+.chips::after {
+    content: "";
+    position: sticky;
+    z-index: 1;
+    flex: none;
+    align-self: stretch;
+    width: 40px;
+    pointer-events: none;
+    opacity: 0;
+}
+.chips::before {
+    left: calc(-1 * max(8px, var(--sal)));
+    margin-right: -40px;
+    background: linear-gradient(to left, transparent, var(--color-bg) 85%);
+}
+.chips::after {
+    right: calc(-1 * max(8px, var(--sar)));
+    margin-left: -40px;
+    background: linear-gradient(to right, transparent, var(--color-bg) 85%);
+}
+.chips.less::before,
+.chips.more::after {
+    opacity: 1;
+}
+html.fat .app.term-open .chips {
+    display: flex;
+}
+.chips button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 3px;
+}
+.chips button .vis {
+    border: 1px solid var(--color-frame);
+    padding: 1px 9px;
+    font-size: 13px;
+    color: var(--color-text);
+    white-space: nowrap;
+}
+.chips button:disabled .vis {
+    color: var(--color-placeholder);
+}
+.chips .lead {
+    flex: none;
+    align-self: center;
+    padding: 0 4px 0 8px;
+    font-size: 13px;
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+html.fat .app.term-open #runbtn {
+    display: inline-flex;
+}
+#runbtn .vis {
+    color: var(--color-text);
+}
+
+/* ---------- the touch reticle: what a finger gets instead of a cursor ----------
+   Finger down on a target: four corners snap in around it and a tag names what it would run, set above the finger.
+   Finger up on it: the corners go white and heavy, sparks leave the touch point, then everything cuts.
+   Finger slides off, or the browser takes the drag for a scroll: it lets go without a word. */
+html.tacq #brk,
+html.tacq #tag {
+    display: block;
+    opacity: 1;
+}
+html.tacq #brk i {
+    width: 9px;
+    height: 9px;
+    border-color: var(--color-bright);
+    filter: drop-shadow(0 0 3px rgba(239, 232, 255, 0.8));
+}
+html.tacq #brk.deny i {
+    border-color: var(--color-text);
+    filter: none;
+}
+html.tacq #tag {
+    font-size: 12px;
+    line-height: 20px;
+    padding: 0 7px;
+}
+html.tacq.tightmap #tag {
+    padding: 0 3px;
+    letter-spacing: 0;
+} /* under 344 wide a slab and its label are 133px: the door's answer has to fit on its own face */
+html.tacq #tag:empty,
+html.tacq #tag.off {
+    opacity: 0;
+}
+html.tacq #cur,
+html.tacq #ghosts {
+    display: none;
+}
+/* the scan plate: the one gauge of a touch hold. It rides a 1px stem clear of the finger; the title bar repeats the figure. */
+#sgauge {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 61;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 14px;
+    align-items: baseline;
+    min-width: 136px;
+    padding: 5px 9px 8px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-bright);
+    box-shadow:
+        0 0 0 2px var(--color-bg),
+        0 0 14px rgba(239, 232, 255, 0.28);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--color-bright);
+    white-space: nowrap;
+}
+#sgauge.off {
+    visibility: hidden;
+}
+#sgauge .gl {
+    color: var(--color-dim);
+    margin-right: 1ch;
+}
+#sgauge .gp {
+    text-align: right;
+    min-width: 4ch;
+}
+#sgauge .gb {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 2px;
+    height: 7px;
+}
+#sgauge .gb i {
+    flex: 1;
+    background: var(--color-frame);
+}
+#sgauge .gb i.on {
+    background: var(--color-bright);
+    box-shadow: 0 0 5px rgba(239, 232, 255, 0.5);
+}
+#sgauge .gs {
+    position: absolute;
+    background: var(--color-bright);
+}
+#sgauge .gs::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+}
+#sgauge[data-at="up"] .gs {
+    left: var(--sx);
+    top: calc(100% + 3px);
+    width: 1px;
+    height: var(--sl);
+}
+#sgauge[data-at="up"] .gs::after {
+    left: -2px;
+    bottom: 0;
+    width: 5px;
+    height: 1px;
+}
+#sgauge[data-at="down"] .gs {
+    left: var(--sx);
+    bottom: calc(100% + 3px);
+    width: 1px;
+    height: var(--sl);
+}
+#sgauge[data-at="down"] .gs::after {
+    left: -2px;
+    top: 0;
+    width: 5px;
+    height: 1px;
+}
+#sgauge[data-at="left"] .gs {
+    left: calc(100% + 3px);
+    top: var(--sy);
+    height: 1px;
+    width: var(--sl);
+}
+#sgauge[data-at="left"] .gs::after {
+    right: 0;
+    top: -2px;
+    width: 1px;
+    height: 5px;
+}
+#sgauge[data-at="right"] .gs {
+    right: calc(100% + 3px);
+    top: var(--sy);
+    height: 1px;
+    width: var(--sl);
+}
+#sgauge[data-at="right"] .gs::after {
+    left: 0;
+    top: -2px;
+    width: 1px;
+    height: 5px;
+}
+#sgauge.drain {
+    border-color: var(--color-dim);
+    color: var(--color-dim);
+    box-shadow: 0 0 0 2px var(--color-bg);
+}
+#sgauge.drain .gb i.on {
+    background: var(--color-dim);
+    box-shadow: none;
+}
+#sgauge.drain .gs {
+    background: var(--color-dim);
+}
+#sgauge.done {
+    background: var(--color-bright);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+#sgauge.done .gl {
+    color: var(--color-bg);
+}
+#sgauge.done .gp {
+    display: none;
+}
+#sgauge.done .gb i.on {
+    background: var(--color-bg);
+    box-shadow: none;
+}
+
+/* ---------- the on-screen keyboard: the frame follows the visual viewport, so the prompt is always the last line in view ---------- */
+html.kb .app {
+    height: var(--vvh, 100dvh);
+}
+html.kb .app:not([data-split]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--vvt, 0px);
+}
+
+/* ---------- the split: a portrait or narrow window stacks the map over the page; a short wide one sets them side by side ----------
+   The frame is a grid: bar, map window, pane, quick commands, console. The map window is --gh high (stacked) or --gw wide
+   (side by side); folded, it is a 48px strip of crumbs (a 56px rail when it stands on its side). */
+.app[data-split] {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--vvt, 0px);
+    max-width: none;
+    margin: 0;
+    --gh: var(--map-h);
+    --gw: var(--map-w);
+    grid-template-rows: auto var(--gh) minmax(0, 1fr) auto auto;
+    grid-template-areas: "bar" "map" "pane" "chips" "con";
+}
+.app[data-split][data-map="strip"] {
+    --gh: var(--strip-h);
+    --gw: calc(var(--srail-w) + var(--sal));
+}
+/* the portrait stack: the page reads on top, the map sits under the thumb, the prompt stays the last line */
+.app[data-split="stack"][data-pos="bottom"] {
+    grid-template-rows: auto minmax(0, 1fr) var(--gh) auto auto;
+    grid-template-areas: "bar" "pane" "map" "chips" "con";
+}
+.app[data-split="side"] {
+    grid-template-columns: var(--gw) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "map bar" "map pane" "map chips" "map con";
+}
+.app[data-split="side"].tall {
+    grid-template-areas: "bar bar" "map pane" "map chips" "con con";
+}
+/* the map window folds and unfolds in one smooth move, like the camera: a jump this large, four times in a row, reads as dropped frames */
+.app[data-split].anim {
+    transition:
+        grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        grid-template-columns 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+html.kb .app[data-split="side"]:not(.tall) .titlebar {
+    display: none;
+} /* a phone on its side with the keyboard up has under 200px: the bar steps out so the output keeps its lines */
+.app[data-split] .body {
+    display: contents;
+}
+.app[data-split] .footer,
+.app[data-split] .railmore,
+.app[data-split] .hud-nav,
+.app[data-split] .hud-tree,
+.app[data-split] .hud-status,
+.app[data-split] .rail-motd,
+.app[data-split] #curtain,
+.app[data-split] #sizer,
+.app[data-split] .gauge,
+.app[data-split] .titlebar .clock,
+.app[data-split] #termbtn,
+.app[data-split] .hub .hub-prompt,
+.app[data-split] #zone b,
+.app[data-split] .sheet,
+.app[data-split] .rhead .back,
+.app[data-split] #curbtn:disabled {
+    display: none !important;
+}
+.app[data-split] ~ .sweep,
+.app[data-split] ~ .xh,
+.app[data-split] ~ .backdrop {
+    display: none;
+}
+
+/* the bar */
+.app[data-split] .titlebar {
+    height: calc(var(--bar-h) + var(--sat));
+    padding: var(--sat) max(6px, var(--sar)) 0 max(16px, var(--sal));
+    gap: 10px;
+}
+.app[data-split="side"]:not(.tall) .titlebar {
+    padding-left: 16px;
+}
+/* one line, and the path is the last thing to go: when host and path do not fit side by side the row wraps and only its last line, the path, shows */
+.app[data-split] .titlebar .left {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-content: flex-end;
+    gap: 0 14px;
+    height: 22px;
+    line-height: 22px;
+    overflow: hidden;
+}
+.app[data-split] .titlebar .right {
+    gap: 0;
+    flex: none;
+}
+.app[data-split] .titlebar .host {
+    white-space: nowrap;
+}
+.app[data-split] .opt,
+.app[data-split] .termbtn {
+    min-height: var(--bar-h);
+}
+.app[data-split] #mapbtn {
+    display: flex;
+}
+/* bottom map with the drawer open and no keyboard: the key row rides the foot of the drawer so the map under it does not move */
+.app[data-split="stack"][data-pos="bottom"][data-map="full"] .chips {
+    grid-area: pane;
+    align-self: end;
+    z-index: 10;
+}
+html.fat .app[data-split="stack"][data-pos="bottom"][data-map="full"].term-open .term {
+    bottom: 45px;
+}
+.app[data-split] .opt .v {
+    min-width: 0;
+}
+.app[data-split] #sndv {
+    min-width: 3ch;
+}
+@media (max-width: 699px) {
+    .app[data-split] #curbtn {
+        display: none;
+    }
+}
+.app[data-split="side"]:not(.tall) #curbtn {
+    display: none;
+}
+.app.slim[data-map="full"] #sndbtn .k,
+.app.slim[data-map="full"] .titlebar .host {
+    display: none;
+}
+@media (max-width: 479px) {
+    .app[data-split] #sndbtn .k {
+        display: none;
+    }
+}
+@media (max-width: 339px) {
+    .app[data-split] .titlebar .host {
+        display: none;
+    }
+}
+@media (max-width: 389px) {
+    .app[data-split] .titlebar.scanning .host {
+        display: none;
+    }
+}
+
+/* the map window */
+.app[data-split] .stage {
+    grid-area: map;
+    overflow: hidden;
+    z-index: 2;
+    --f12: var(--f2, 12px);
+    background-color: var(--color-bg);
+    background-image: radial-gradient(circle at 1px 1px, var(--color-frame) 1px, transparent 1.6px);
+    background-size: 24px 24px;
+    background-position: 11px 9px;
+    border-bottom: 1px solid var(--color-frame);
+}
+.app[data-split="side"] .stage {
+    border-bottom: 0;
+    border-right: 1px solid var(--color-frame);
+}
+.app[data-split="stack"][data-pos="bottom"] .stage {
+    border-bottom: 0;
+    border-top: 1px solid var(--color-frame);
+}
+.app[data-split][data-map="strip"]:not(.anim) .stage {
+    background-image: none;
+}
+.app[data-split] #world {
+    left: var(--sal);
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: 100%;
+}
+.app[data-split="side"]:not(.tall) #world {
+    top: var(--sat);
+}
+.app[data-split][data-map="strip"]:not(.anim) #world,
+.app[data-split][data-map="strip"] .stage > .hud {
+    visibility: hidden;
+}
+/* on its way to the strip the map is still in the window, sliding out of sight */
+.app[data-split][data-map="strip"].anim #world {
+    pointer-events: none;
+}
+.app[data-split] .hud-read {
+    left: auto;
+    right: 0;
+    top: 0;
+    max-width: none;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 18px;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+    z-index: 1;
+}
+.app[data-split="side"]:not(.tall) .hud-read {
+    top: var(--sat);
+}
+.app[data-split] .hud-read dl {
+    gap: 0 12px;
+}
+.app[data-split] .hud-read dl > div {
+    gap: 6px;
+}
+.app[data-split] .hud-read dl > div:first-child,
+.app[data-split] .hud-read #r-atw,
+.app[data-split] .hud-read dl > div:last-child {
+    display: none;
+}
+.app[data-split] .hud-read dd.full {
+    padding: 0 4px;
+    margin-left: -4px;
+}
+/* the compact figure: glyphs keep a readable size (12px is the floor) and the spare room goes into the roads. The layout hands
+   every node a hit rectangle of at least 44 by 44 that takes in its icon, its label and its slab. */
+.app[data-split] .node::before {
+    left: var(--hl, -22px);
+    top: var(--ht, -22px);
+    width: var(--hw, 44px);
+    height: var(--hh, 44px);
+}
+.app[data-split] .node .lbl {
+    padding: 0;
+    gap: 6px;
+    height: var(--lh);
+}
+.app[data-split] .node[data-side="t"] .lbl {
+    top: auto;
+    bottom: calc(var(--ico) / 2 + 4px);
+}
+.app[data-split] .node[data-side="b"] .lbl {
+    top: calc(var(--ico) / 2 + 2px);
+}
+.app[data-split] .node .lbl .nm {
+    padding: 0 3px;
+    margin: 0 -3px;
+}
+.app[data-split] .node[data-kind="exit"] .lbl {
+    font-size: var(--f2);
+}
+.app[data-split] .node .chip {
+    padding: 0 5px;
+    line-height: calc(var(--lh) - 3px);
+}
+.app[data-split] .node .chip.out {
+    padding: 0 4px;
+    line-height: calc(var(--lh) - 5px);
+}
+.app[data-split] .stage:not(.wide) .node[data-kind="fog"] .chip,
+.app[data-split] .stage:not(.wide) .node[data-kind="lock"] .chip {
+    display: none;
+}
+.app[data-split] .stage.noext .node .ext {
+    display: none;
+} /* a narrow window: the square icon already says exit, the arrow gives its room to the gap */
+.app[data-split] .node .note {
+    display: none;
+    left: var(--lx);
+    right: auto;
+    top: calc(var(--lh) / 2 - 1px);
+    height: auto;
+    line-height: calc(var(--f2) + 6px);
+    font-size: var(--f2);
+}
+.app[data-split] .stage.notes .node .note {
+    display: block;
+}
+/* a slab sits on its label's own line: a hatched plate you hold on to (the fog canvas is drawn over it) */
+.app[data-split] .node[data-kind="fog"] .note,
+.app[data-split] .node[data-kind="lock"] .note {
+    display: block;
+    left: var(--sx);
+    top: calc(var(--sh) / -2);
+    width: var(--sw);
+    height: var(--sh);
+    padding: 0 2px;
+    overflow: hidden;
+    text-align: center;
+    line-height: var(--sh);
+    font-size: var(--f2);
+    white-space: nowrap;
+}
+.app[data-split] .node[data-kind="lock"] .note {
+    text-align: left;
+    padding: 0 6px;
+    color: var(--color-dim);
+}
+.app[data-split] .node[data-kind="fog"] .note .n1 {
+    line-height: inherit;
+}
+.app[data-split] .node[data-kind="fog"] .note .n2 {
+    display: none;
+}
+.app[data-split] .stage:not(.notes) .node.scanned[data-kind="fog"] .note {
+    text-align: left;
+    padding: 0 6px;
+}
+.app[data-split] .stage:not(.notes) .node.scanned[data-kind="fog"] .note .n1 {
+    display: none;
+}
+.app[data-split] .stage:not(.notes) .node.scanned[data-kind="fog"] .note .n2 {
+    display: block;
+    font-size: var(--f2);
+    line-height: var(--sh);
+}
+.app[data-split] .stage.notes .node[data-kind="fog"] .note {
+    line-height: calc(var(--sh) / 2 - 1px);
+    padding: 1px 6px 0;
+    text-align: left;
+}
+.app[data-split] .stage.notes .node[data-kind="fog"] .note .n2 {
+    display: block;
+    font-size: var(--f2);
+    line-height: inherit;
+}
+.app[data-split] .stage.notes .node[data-kind="fog"] .note .n2.bar {
+    height: 6px;
+    margin-top: 5px;
+}
+.app[data-split] .hub .name {
+    display: block;
+    position: relative;
+    margin-top: -16px;
+    padding: 20px 0 0 14px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: var(--nf, 15px);
+    line-height: 1.3;
+}
+.app[data-split] .hub .monitor {
+    z-index: 1;
+}
+.app[data-split] .hub .tagline {
+    display: none;
+    margin: 0;
+    padding-left: 14px;
+    font-size: var(--f2);
+    line-height: calc(var(--f2) + 8px);
+}
+.app[data-split] .stage.tag .hub .tagline {
+    display: block;
+}
+.app[data-split] .hub .hub-motd {
+    display: block;
+    margin: 0;
+    padding-left: 14px;
+}
+.app[data-split] .hub .hub-motd .prompt {
+    display: none;
+}
+.app[data-split] .hub .motd {
+    margin: 0;
+    font-size: var(--f2);
+    line-height: calc(var(--f2) + 8px);
+    white-space: nowrap;
+}
+.app[data-split] .stage.nomotd .hub .hub-motd {
+    display: none;
+}
+.app[data-split] .caption {
+    left: 5px;
+    bottom: 3px;
+    font-size: var(--f2);
+    line-height: 18px;
+}
+.app[data-split] .stage.nocap .caption {
+    display: none;
+}
+.app[data-split] #trail i {
+    left: -2px;
+    top: -2px;
+    width: 4px;
+    height: 4px;
+}
+.app[data-split] #zone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px dotted var(--color-frame);
+} /* the compact figure has no caption on its zone: a faint line joins the four corners so they read as one frame */
+/* the route strip: what the map folds down to. The marker stands on the last crumb. */
+.app[data-split][data-map="strip"] .strip {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 max(4px, var(--sar)) 0 max(8px, var(--sal));
+    background: var(--color-bg);
+    font-size: 13px;
+}
+.crumbs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.crumbs .cr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 4px;
+    color: var(--color-dim);
+    flex: none;
+}
+.crumbs .cr .vis {
+    padding: 0 6px;
+}
+.crumbs .cr.cur .vis {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+.strip .seg {
+    flex: 0 1 18px;
+    min-width: 6px;
+    height: 0;
+    border-top: 1px dashed var(--color-dim);
+}
+.strip .mk {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin: 0 2px 0 8px;
+    background: var(--color-bright);
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px rgba(239, 232, 255, 0.9);
+}
+.strip .mk.in {
+    animation: kc-go 0.3s steps(1) 1;
+}
+.app[data-split="side"][data-map="strip"] .strip {
+    flex-direction: column;
+    padding: max(6px, var(--sat)) 0 max(6px, var(--sab)) var(--sal);
+}
+/* while the window folds the strip rides its moving edge, at the size it will have */
+.app[data-split="stack"][data-map="strip"].anim .strip {
+    bottom: auto;
+    height: var(--strip-h);
+}
+.app[data-split="side"][data-map="strip"].anim .strip {
+    left: auto;
+    width: calc(var(--srail-w) + var(--sal));
+}
+.app[data-split="side"] .crumbs {
+    writing-mode: vertical-rl;
+}
+.app[data-split="side"] .crumbs .cr {
+    min-width: 0;
+    width: 44px;
+    height: auto;
+    min-height: 44px;
+    padding: 4px 0;
+}
+.app[data-split="side"] .crumbs .cr .vis {
+    padding: 6px 0;
+}
+.app[data-split="side"] .strip .seg {
+    flex: 0 1 18px;
+    min-width: 0;
+    min-height: 6px;
+    width: 0;
+    height: auto;
+    border-top: 0;
+    border-left: 1px dashed var(--color-dim);
+}
+.app[data-split="side"] .strip .mk {
+    margin: 8px 0 2px;
+}
+.app[data-split] #stripbtn .k {
+    display: none;
+}
+.app[data-split="stack"] #stripbtn .k {
+    display: inline;
+}
+.app[data-split][data-map="strip"] #mapbtn {
+    visibility: hidden;
+} /* one map button at a time: folded, the strip carries it. Its place in the bar stays empty, so a second tap there never lands on the sound button */
+.app[data-split] .stage.plated .hud-read,
+.app:not([data-split]) .stage.plated .hud-read dl {
+    visibility: hidden;
+} /* the scan plate has taken the readout's place: it says the same thing, larger */
+.app.pan .stage {
+    -webkit-user-select: none;
+    user-select: none;
+} /* on a stage that pans, a drag is the pan: it does not also select the hub's text */
+.app[data-split] #stripbtn {
+    min-width: 44px;
+    justify-content: center;
+}
+
+/* the pane: it owns vertical pans */
+.app[data-split] .panewrap {
+    grid-area: pane;
+    border-left: 0;
+    z-index: 1;
+    overflow: hidden;
+}
+.app[data-split] .pane,
+.app[data-split][data-mode="read"] .pane,
+.app[data-split][data-proj] .pane {
+    padding: 0 max(16px, var(--sar)) 56px max(16px, var(--sal));
+    scrollbar-gutter: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.app[data-split="side"] .pane,
+.app[data-split="side"][data-mode="read"] .pane,
+.app[data-split="side"][data-proj] .pane {
+    padding-left: 18px;
+}
+.app[data-split] .pane > [data-view],
+.app[data-split] .pfoot {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.app[data-split] .pane > .page {
+    padding-top: 18px;
+    gap: 18px;
+}
+.app[data-split] .phead {
+    align-items: center;
+    gap: 4px 12px;
+}
+/* a short pane (a small phone with the map up) spends less on its margins, so the listing starts higher */
+.app[data-split].lowpane[data-map="full"] .pane > .page {
+    padding-top: 8px;
+    gap: 8px;
+}
+.app[data-split].lowpane[data-map="full"] .row {
+    padding-block: 8px;
+}
+.app[data-split].lowpane[data-map="full"] .marker {
+    padding-top: 8px;
+}
+.app[data-split] .marker {
+    padding: 12px 8px 6px;
+}
+.app[data-split] .row {
+    padding: 10px 8px;
+    gap: 0 12px;
+}
+.app[data-split] .row.lrow {
+    grid-template-columns: max-content minmax(0, 1fr);
+}
+.app[data-split] .row .date,
+.app[data-split] .row .meta {
+    white-space: nowrap;
+}
+.app[data-split] .redact.bar {
+    font-size: 12px;
+}
+.app[data-split] .pfoot {
+    display: flex;
+    margin-top: 34px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-hairline);
+    font-size: 12px;
+    color: var(--color-dim);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+}
+/* reading: a calm native column. The bar on top stays put: the way back, the waypoints, how far down you are. */
+.app[data-split] .readpage {
+    gap: 24px;
+}
+.app[data-split] .rbar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 -8px -8px;
+    align-items: center;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-hairline);
+    font-size: 12px;
+    color: var(--color-dim);
+    min-height: 44px;
+}
+.rbar .back,
+.rbar .wp,
+.app[data-split] .backend {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    margin: 0;
+    white-space: nowrap;
+}
+.rbar .back {
+    color: var(--color-text);
+    font-size: 12px;
+}
+.rbar .wps {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x pinch-zoom;
+}
+.rbar .wps::-webkit-scrollbar {
+    display: none;
+}
+.rbar .wps::before {
+    content: "";
+    margin-left: auto;
+}
+.rbar .wps .wp {
+    padding: 0 5px;
+}
+.rbar .wp.on {
+    color: var(--color-bright);
+}
+.rbar .pct {
+    flex: none;
+    box-sizing: content-box;
+    margin-left: 2px;
+    padding: 0 6px;
+    border-left: 1px solid var(--color-hairline);
+    color: var(--color-text);
+    min-width: 4ch;
+    text-align: right;
+}
+@container (max-width: 353px) {
+    .app[data-split] .rbar .wps .wp:first-child {
+        display: none;
+    }
+} /* under 390 wide the row cannot carry every stop: the file's own name goes first (the back link beside it goes to the same place a tap away) */
+@container (max-width: 279px) {
+    .app[data-split] .rbar .pct {
+        display: none;
+    }
+}
+.app[data-split] .backend {
+    align-self: flex-start;
+    margin: -12px 0 0 -8px;
+    font-size: 12px;
+    color: var(--color-text);
+}
+.app[data-split] .ph {
+    width: 100%;
+}
+.app[data-split="side"]:not(.tall) .ph {
+    aspect-ratio: auto;
+    height: clamp(96px, 30vh, 180px);
+}
+.app[data-split] .ptitlerow {
+    gap: 16px;
+}
+.app[data-split] .ptitle {
+    font-size: 26px;
+    line-height: 32px;
+}
+.app[data-split] .readpage .marker {
+    padding: 0;
+    scroll-margin-top: 40px;
+}
+.app[data-split] .reading {
+    font-size: 16px;
+    line-height: 27px;
+}
+html.fat .reading a {
+    padding: 13px 4px;
+    margin: 0 -4px;
+} /* an inline link with a 44px hit height */
+.app[data-split] .dash li {
+    grid-template-columns: 22px minmax(0, 1fr);
+}
+/* one line of answer above the prompt, so a tap can be replied to without opening the drawer */
+.app[data-split] .say.on {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px max(16px, var(--sar)) 4px max(16px, var(--sal));
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text);
+    background: var(--color-panel);
+    border-top: 1px solid var(--color-frame);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+.app[data-split="side"] .say.on {
+    padding-left: 18px;
+}
+.app[data-split] .stage > .say.on {
+    left: var(--sal);
+    right: auto;
+    top: 0;
+    bottom: auto;
+    max-width: calc(100% - var(--sal));
+    padding: 0 12px 0 16px;
+    line-height: 20px;
+    border-top: 0;
+    border-right: 1px solid var(--color-frame);
+    border-bottom: 1px solid var(--color-frame);
+    z-index: 6;
+}
+.app[data-split="side"]:not(.tall) .stage > .say.on {
+    top: var(--sat);
+}
+/* the squeezed figure (a short phone) has the two files' labels on this row, at the left: there the answer takes the readout's end of it */
+.app[data-split] .stage.sqz > .say.on {
+    left: auto;
+    right: 0;
+    max-width: 100%;
+    padding: 0 8px 0 5px;
+    font-size: 12px;
+    letter-spacing: 0;
+    border-right: 0;
+    border-left: 1px solid var(--color-frame);
+}
+.app[data-split] .stage.saywide .hud-read {
+    visibility: hidden;
+} /* the answer needs the whole row: the readout steps out until it has been read */
+.say.in {
+    animation: kc-linein 0.22s steps(2) 1;
+}
+
+/* the console line, and the drawer over the pane */
+.app[data-split] .console {
+    height: calc(var(--con-h) + var(--sab));
+    padding: 0 max(2px, var(--sar)) var(--sab) max(16px, var(--sal));
+    gap: 8px;
+}
+.app[data-split="side"]:not(.tall) .console {
+    padding-left: 16px;
+}
+.app[data-split] .console label {
+    font-size: 13px;
+    flex: none;
+    max-width: 62%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.app[data-split] .console .inwrap {
+    align-items: center;
+    align-self: stretch;
+}
+.app[data-split] .console .hints {
+    display: none;
+}
+@media (min-width: 700px) {
+    html:not(.touch) .app[data-split="stack"] .console .hints,
+    html:not(.touch) .app[data-split="side"].tall .console .hints {
+        display: flex;
+        gap: 14px;
+        padding-right: 10px;
+    }
+    html:not(.touch) .app[data-split] .console .hints .w {
+        display: none;
+    }
+} /* a keyboard in a stacked window keeps its key hints */
+.app[data-split] .console input {
+    height: 100%;
+    line-height: 22px;
+}
+.app[data-split] .console .ghost {
+    top: 50%;
+    translate: 0 -50%;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 16px;
+}
+.app[data-split="side"]:not(.tall) .chips {
+    padding-left: 8px;
+}
+.app[data-split] .termclip {
+    grid-area: pane;
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    height: auto;
+    min-height: 0;
+    z-index: 9;
+    overflow: hidden;
+}
+.app[data-split] .term {
+    display: none;
+    border-top: 0;
+    transform: none;
+    visibility: visible;
+    transition: none;
+}
+.app[data-split].term-open .term {
+    display: flex;
+    box-shadow: none;
+    transition: none;
+    animation: kc-up 0.24s var(--ease);
+}
+@keyframes kc-up {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: none;
+    }
+}
+.app[data-split] .term .thead {
+    gap: 12px;
+    padding: 0 max(4px, var(--sar)) 0 max(16px, var(--sal));
+    min-height: 44px;
+}
+.app[data-split="side"] .term .thead {
+    padding-left: 18px;
+}
+.app[data-split] .term .thead > div {
+    gap: 14px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.app[data-split] .term .thead .opt2 {
+    display: none;
+}
+.app[data-split] .term .thead button {
+    padding: 0 12px;
+    margin: 0;
+    color: var(--color-text);
+    white-space: nowrap;
+}
+.app[data-split] .scrollback {
+    min-height: 0;
+    margin: 0;
+    padding: 10px max(16px, var(--sar)) 10px max(16px, var(--sal));
+    font-size: 13px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+}
+.app[data-split="side"] .scrollback {
+    padding-left: 18px;
+}
+
+/* ---------- the title in the split frames: the same job, on a card of its own. A tap stops it and the map is what is left. ---------- */
+.app[data-split].title .stage {
+    transform: none;
+}
+.app[data-split].title .hub,
+.app[data-split].title .chips,
+.app[data-split].title .strip {
+    opacity: 0;
+    pointer-events: none;
+}
+.app[data-split].booting .stage {
+    transition: none;
+}
+.app[data-split].booting .hub {
+    animation: kc-blinkin 0.3s steps(1) both;
+}
+#tcard {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: var(--color-bg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: calc(var(--sat) + 44px) calc(var(--sar) + 24px) calc(var(--sab) + 44px) calc(var(--sal) + 24px);
+    --ts: 1;
+}
+#tcard .tc {
+    width: min(100%, calc(336px * var(--ts)));
+    font-size: calc(14px * var(--ts));
+    line-height: calc(22px * var(--ts));
+}
+#tcard .tl .prompt {
+    margin-bottom: calc(8px * var(--ts));
+}
+#tcard .monitor {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 248 / 156;
+    cursor: default;
+}
+#tcard .caption {
+    font-size: calc(12px * var(--ts));
+    line-height: calc(22px * var(--ts));
+    left: 10px;
+    bottom: 8px;
+}
+#tcard .name {
+    display: block;
+    margin-top: calc(14px * var(--ts));
+    font-size: calc(28px * var(--ts));
+    line-height: calc(34px * var(--ts));
+    letter-spacing: -0.01em;
+    color: var(--color-bright);
+    white-space: nowrap;
+}
+#tcard .name .at {
+    color: var(--color-dim);
+}
+#tcard .tagline {
+    margin-top: calc(4px * var(--ts));
+    color: var(--color-dim);
+}
+#tcard .tm {
+    margin-top: calc(16px * var(--ts));
+}
+#tcard .motd {
+    margin-top: calc(6px * var(--ts));
+}
+#tcard .tx-h {
+    visibility: hidden;
+}
+#tcard .tx-h.on {
+    visibility: visible;
+}
+#tcard .pressany {
+    position: static;
+    display: block;
+    visibility: hidden;
+    margin-top: calc(14px * var(--ts));
+    white-space: normal;
+}
+#tcard .pressany.on {
+    visibility: visible;
+}
+#tcard .pressany .k {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    margin-left: -10px;
+}
+#tcard .startrow {
+    margin: 0 0 0 -8px;
+    gap: 0;
+}
+#tcard .startrow .cd {
+    padding: 0 2px 0 8px;
+}
+#tcard .startrow button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 2px;
+    background: none;
+    color: var(--color-text);
+    text-shadow: var(--glow);
+    animation: none;
+}
+#tcard .startrow button .vis {
+    padding: 0 6px;
+}
+#tcard .startrow button[aria-pressed="true"] .vis {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+#tcard .pressany.go .startrow button[aria-pressed="true"] .vis {
+    animation: kc-go 0.18s steps(1) 1;
+}
+#tcard .startrow button:focus-visible .vis {
+    outline: 1px solid var(--color-dim);
+    outline-offset: 2px;
+}
+html.tcardon .tframe {
+    inset: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+}
+html.tcardon .tframe i {
+    width: 18px;
+    height: 18px;
+}
+html.tcardon .tframe > span {
+    bottom: 8px;
+}
+html.tcardon .tframe .l {
+    left: 12px;
+}
+html.tcardon .tframe .r {
+    right: 12px;
+}
+html.tcardon .tframe > span.j {
+    left: 12px;
+    top: 8px;
+    bottom: auto;
+}
+@media (min-width: 700px) and (min-height: 700px) {
+    #tcard {
+        --ts: 1.3;
+    }
+}
+/* a 320px phone: the start row gives up its padding so all four places stay on one line, and the frame keeps one caption */
+@media (max-width: 359px) {
+    #tcard .startrow {
+        font-size: 13px;
+        margin-left: -5px;
+    }
+    #tcard .startrow .cd {
+        padding: 0 1px 0 5px;
+    }
+    #tcard .startrow button {
+        padding: 0 1px;
+    }
+    #tcard .startrow button .vis {
+        padding: 0 3px;
+    }
+    html.tcardon .tframe .l {
+        display: none;
+    }
+}
+/* a phone on its side: the picture on the left, the lines and the start row on the right */
+@media (orientation: landscape) and (max-height: 560px) {
+    #tcard {
+        padding: calc(var(--sat) + 30px) calc(var(--sar) + 40px) calc(var(--sab) + 30px) calc(var(--sal) + 40px);
+    }
+    #tcard .tc {
+        width: min(100%, 640px);
+        display: grid;
+        grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+        column-gap: 28px;
+        align-items: center;
+    }
+    #tcard .name {
+        margin-top: 0;
+    }
+    #tcard .tl .prompt {
+        margin-bottom: 6px;
+    }
+}

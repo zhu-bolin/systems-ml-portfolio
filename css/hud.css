@@ -1,0 +1,2520 @@
+:root {
+    --color-bg: #07060b;
+    --color-panel: #09070f;
+    --color-hover: #120e1e;
+    --color-well: #0f0b1a;
+    --color-hairline: #1c1730;
+    --color-frame: #241d3a;
+    --color-dim: #9280c8;
+    --color-secondary: #b5a4e6;
+    --color-text: #c9b8f5;
+    --color-bright: #efe8ff;
+    --color-tint: #9b6bff;
+    --color-placeholder: #4a3f73;
+    --glow: 0 0 8px rgba(200, 180, 255, 0.25);
+    --glow-bright: 0 0 6px rgba(239, 232, 255, 0.6);
+    --font-mono: "Fragment Mono", ui-monospace, Menlo, monospace;
+    --frame-max-width: max(2000px, 240vh);
+    --rail-width: 400px;
+    --rk: 1;
+    /* --ui: the interface scale. 1 up to 1440 wide, then it follows the map's own label size (17px at 1920x1080, 19px at 2560x1080,
+       25px at 3440x1440), so the title bar, the readout, the pane and the console grow with the map instead of being left behind. */
+    --ui: 1;
+    --t11: calc(11px * var(--ui));
+    --t12: calc(12px * var(--ui));
+    --t14: calc(14px * var(--ui));
+    --l22: calc(22px * var(--ui));
+    --pane-width: clamp(340px, 30vw, calc(540px * var(--ui)));
+    --cs: 1;
+    --console-h: calc(38px * var(--ui));
+    --footer-h: calc(35px * var(--ui));
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* safe areas go through custom properties so a dev build can imitate a notch with ?safe=t,r,b,l */
+    --sat: env(safe-area-inset-top, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    /* the split frames (portrait and narrow windows, phones on their side): bar, console, map window, the strip the map folds to */
+    --bar-h: 44px;
+    --con-h: 48px;
+    --map-h: 338px;
+    --map-w: 388px;
+    --strip-h: 48px;
+    --srail-w: 56px;
+    --noise-v: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.61  0 0 0 0 0.42  0 0 0 0 1  0 0 0 1.6 -0.55'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+html {
+    font-size: 14px;
+    background: var(--color-bg);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: var(--t14)/var(--l22) var(--font-mono);
+    text-shadow: var(--glow);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    touch-action: manipulation; /* no double-tap zoom delay; pinch zoom stays */
+}
+/* index.html ships the markup, the script lays the map out. Until it has (html.cold) nothing is shown, so the raw markup never
+   flashes; if the script never runs, the page shows itself anyway. */
+html.cold body {
+    visibility: hidden;
+    animation: kc-thaw 0s linear 5s forwards !important;
+}
+@keyframes kc-thaw {
+    to {
+        visibility: visible;
+    }
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+}
+h1,
+h2,
+p,
+dl,
+dd,
+dt,
+figure,
+ul {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+}
+:focus-visible {
+    outline: 1px solid var(--color-dim);
+    outline-offset: 2px;
+}
+::selection {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--color-frame);
+}
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.dim {
+    color: var(--color-dim);
+}
+.bright {
+    color: var(--color-bright);
+}
+.prompt {
+    color: var(--color-dim);
+}
+.chip {
+    font-size: var(--t12);
+    padding: 0 6px;
+    white-space: nowrap;
+}
+.chip.inv {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+.chip.out {
+    border: 1px solid var(--color-dim);
+    color: var(--color-dim);
+    padding: 0 5px;
+    line-height: calc(20px * var(--ui));
+    display: inline-block;
+}
+.skip {
+    position: fixed;
+    left: 12px;
+    top: -60px;
+    z-index: 70;
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+    padding: 4px 10px;
+}
+.skip:focus {
+    top: 8px;
+}
+
+/* the custom cursor replaces the native one only for fine pointers, and only while html.hudcur is set */
+@media (hover: hover) and (pointer: fine) {
+    html.hudcur,
+    html.hudcur * {
+        cursor: none !important;
+    }
+}
+/* a mouse on a device whose first pointer is a finger gets the same glyph: the host sets html.mousey once it has seen one */
+html.mousey.hudcur,
+html.mousey.hudcur * {
+    cursor: none !important;
+}
+
+/* ---------- frame ---------- */
+.app.framed {
+    border-left: 1px solid var(--color-frame);
+    border-right: 1px solid var(--color-frame);
+}
+.app {
+    position: relative;
+    max-width: var(--frame-max-width);
+    margin: 0 auto;
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto var(--console-h) calc(var(--footer-h) + var(--sab));
+    grid-template-areas: "bar" "body" "chips" "con" "foot";
+}
+.titlebar {
+    grid-area: bar;
+}
+.body {
+    grid-area: body;
+}
+.chips {
+    grid-area: chips;
+}
+.console {
+    grid-area: con;
+}
+.footer {
+    grid-area: foot;
+}
+.titlebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: calc(10px * var(--ui)) 24px;
+    border-bottom: 1px solid var(--color-frame);
+    background: var(--color-bg);
+    font-size: var(--t12);
+    letter-spacing: 0.04em;
+    color: var(--color-dim);
+    z-index: 5;
+}
+.titlebar .left,
+.titlebar .right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-width: 0;
+}
+.titlebar .right {
+    gap: 14px;
+}
+.titlebar .host {
+    color: var(--color-text);
+}
+.titlebar .path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.titlebar .clock {
+    margin-left: 10px;
+    white-space: nowrap;
+}
+.termbtn,
+.opt {
+    display: flex;
+    white-space: nowrap;
+    gap: 10px;
+    padding: 2px 10px;
+    border: 1px solid var(--color-frame);
+    color: var(--color-text);
+}
+.opt {
+    gap: 8px;
+    color: var(--color-dim);
+    align-items: center;
+}
+.opt .v {
+    color: var(--color-text);
+    min-width: 3ch;
+}
+.opt[aria-pressed="true"] .v {
+    color: var(--color-bright);
+}
+.opt:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.termbtn:hover,
+.opt:hover,
+.termbtn.acq,
+.opt.acq {
+    background: var(--color-hover);
+    border-color: var(--color-dim);
+}
+.termbtn .key {
+    color: var(--color-dim);
+}
+.vu {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 1px;
+    height: 10px;
+    align-self: center;
+}
+.vu i {
+    width: 2px;
+    height: 2px;
+    background: var(--color-dim);
+    transform-origin: bottom;
+}
+#sndbtn[aria-pressed="true"] .vu i {
+    background: var(--color-bright);
+    height: 10px;
+    animation: kc-vu 0.9s steps(4) infinite;
+}
+#sndbtn[aria-pressed="true"] .vu i:nth-child(2) {
+    animation-delay: -0.3s;
+}
+#sndbtn[aria-pressed="true"] .vu i:nth-child(3) {
+    animation-delay: -0.55s;
+}
+@keyframes kc-vu {
+    0% {
+        transform: scaleY(0.2);
+    }
+    25% {
+        transform: scaleY(0.9);
+    }
+    50% {
+        transform: scaleY(0.4);
+    }
+    75% {
+        transform: scaleY(1);
+    }
+    100% {
+        transform: scaleY(0.2);
+    }
+}
+
+.body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--pane-width);
+    min-height: 0;
+    overflow: hidden;
+}
+.app[data-proj="tree"] .body {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+}
+
+/* ---------- stage (the overworld) ---------- */
+/* world metrics: the map is laid out in design units and multiplied by --u, the world unit. The layout sets these per
+   stage size (label px, icon px, marker px...); the rail and the phone tree run at the defaults below. */
+.stage {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    z-index: 1;
+    font-size: 14px;
+    line-height: 22px;
+    --u: 1;
+    --f: 14px;
+    --lh: 22px;
+    --ico: 17px;
+    --isw: 1;
+    --lx: 14px;
+    --lt: 40px;
+    --nx: 20px;
+    --ny: 14px;
+    --mk: 12px;
+    --mh: 4px;
+    --f12: max(11px, calc(12px * var(--u))); /* small print on the map never drops under 11px */
+}
+.app[data-proj="tree"] .stage {
+    overflow: hidden auto;
+}
+.app.title .stage,
+.app.booting .stage,
+.app.tween .stage {
+    overflow: visible;
+}
+/* the screen behind everything: dot grid, crosshair hairlines and the sweep run edge to edge, past the frame */
+.backdrop,
+.xh,
+.sweep {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+}
+.backdrop {
+    inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, var(--color-frame) 1px, transparent 1.6px);
+    background-size: 48px 48px;
+    background-position: 23px 20px;
+}
+.xh {
+    left: 0;
+    top: 0;
+    background: var(--color-hairline);
+    opacity: 0;
+}
+.xh.v {
+    bottom: 0;
+    width: 1px;
+}
+.xh.h {
+    right: 0;
+    height: 1px;
+}
+html.xhon .xh {
+    opacity: 1;
+}
+.sweep {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-frame);
+    animation: kc-sweep 14s linear infinite;
+}
+.sweep::after {
+    content: "";
+    position: absolute;
+    right: 1px;
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    opacity: 0.55;
+    background-image: repeating-linear-gradient(90deg, var(--color-hairline) 0 1px, transparent 1px 4px);
+}
+@keyframes kc-sweep {
+    from {
+        transform: translateX(-40px);
+    }
+    to {
+        transform: translateX(100vw);
+    }
+}
+.app[data-proj="tree"] ~ .sweep,
+.app[data-mode="read"] ~ .sweep {
+    display: none;
+}
+.app.title ~ .backdrop,
+.app.title ~ .sweep,
+.app.title ~ .xh {
+    opacity: 0;
+}
+.app.booting ~ .backdrop {
+    animation: kc-blinkin 0.3s steps(1) 0.15s both;
+}
+
+/* the world layer: everything that is on the map. The HUD blocks stay put while the camera pushes the world. */
+#world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    transform-origin: 0 0;
+    z-index: 0;
+}
+/* the one move on the map that is not stepped: a jump this large, five times in a row, reads as dropped frames */
+#world.cam {
+    transition: transform 0.48s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.app.panning #world {
+    transition: none;
+}
+.stage.jolt #world {
+    animation: kc-jolt 0.12s steps(1) 1;
+}
+@keyframes kc-jolt {
+    0% {
+        translate: 0 2px;
+    }
+    50% {
+        translate: 0 1px;
+    }
+    100% {
+        translate: none;
+    }
+}
+#sizer {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+svg.roads {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+.road {
+    fill: none;
+    stroke: var(--color-placeholder);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+    stroke-dasharray: 6 4;
+}
+.road.seen {
+    stroke: var(--color-dim);
+    stroke-dasharray: none;
+}
+.road.lit {
+    stroke: var(--color-bright);
+    stroke-dasharray: 5 4;
+    animation: kc-march 0.45s linear infinite;
+}
+.road.lit.rev {
+    animation-name: kc-march-rev;
+}
+@keyframes kc-march {
+    to {
+        stroke-dashoffset: -9;
+    }
+}
+@keyframes kc-march-rev {
+    to {
+        stroke-dashoffset: 9;
+    }
+}
+#pkts {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+#pkts i {
+    position: absolute;
+    left: -1px;
+    top: -1px;
+    width: 3px;
+    height: 3px;
+    background: var(--color-bright);
+    box-shadow: 0 0 6px rgba(239, 232, 255, 0.8);
+    opacity: 0;
+}
+
+.node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    display: block;
+    font-size: var(--f);
+    line-height: var(--lh);
+}
+.node::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--ico) / -2 - 6px);
+    top: calc(var(--ico) / -2 - 6px);
+    width: calc(var(--ico) + 12px);
+    height: calc(var(--ico) + 12px);
+}
+.node .dot {
+    position: absolute;
+    left: calc((var(--ico) - 1px) / -2);
+    top: calc((var(--ico) - 1px) / -2);
+    width: var(--ico);
+    height: var(--ico);
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0 4px rgba(200, 180, 255, 0.35));
+}
+.node .dot .b {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: var(--isw);
+    vector-effect: non-scaling-stroke;
+    shape-rendering: crispEdges;
+}
+.node .dot .i,
+.node .dot .o {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: var(--isw);
+    vector-effect: non-scaling-stroke;
+    shape-rendering: crispEdges;
+}
+.node .dot .o {
+    display: none;
+}
+.node .dot .p {
+    fill: var(--color-text);
+    stroke: none;
+    shape-rendering: crispEdges;
+}
+.node.seen .dot .b {
+    fill: var(--color-text);
+}
+.node.seen .dot .i {
+    stroke: var(--color-bg);
+}
+.node.seen .dot .p {
+    fill: var(--color-bg);
+}
+.node[data-kind="fog"] .dot,
+.node[data-kind="lock"] .dot {
+    filter: none;
+}
+.node[data-kind="fog"] .dot .b,
+.node[data-kind="lock"] .dot .b {
+    stroke: var(--color-dim);
+    stroke-dasharray: 3 2;
+}
+.node[data-kind="fog"] .dot .p,
+.node[data-kind="lock"] .dot .p {
+    fill: var(--color-dim);
+}
+.node[data-kind="fog"].scanned .dot .b {
+    stroke: var(--color-text);
+    stroke-dasharray: none;
+}
+.node[data-kind="fog"].scanned .dot .p {
+    display: none;
+}
+.node[data-kind="fog"].scanned .dot .o {
+    display: block;
+}
+.node[data-kind="exit"] .dot .b,
+.node[data-kind="exit"] .dot .i {
+    stroke: var(--color-dim);
+}
+.node:hover .dot .b,
+.node.sel .dot .b {
+    stroke: var(--color-bright);
+}
+.node .lbl {
+    position: absolute;
+    white-space: nowrap;
+    padding: 0 calc(6px * var(--u));
+    line-height: var(--lh);
+    display: flex;
+    gap: calc(8px * var(--u));
+    align-items: center;
+}
+.node[data-side="r"] .lbl {
+    left: var(--lx);
+    top: calc(var(--lh) / -2);
+}
+.node[data-side="l"] .lbl {
+    right: var(--lx);
+    top: calc(var(--lh) / -2);
+}
+.node[data-side="t"] .lbl {
+    left: 0;
+    top: calc(var(--lt) * -1);
+    transform: translateX(-50%);
+}
+.node[data-side="b"] .lbl {
+    left: 0;
+    top: var(--lx);
+    transform: translateX(-50%);
+}
+.node .lbl .nm {
+    padding: 0 calc(6px * var(--u));
+    margin: 0 calc(-6px * var(--u));
+}
+.node .nm .sh,
+.app[data-split] .node .nm .lg {
+    display: none;
+}
+.app[data-split] .node .nm .sh {
+    display: inline;
+}
+.node[data-kind="exit"] .lbl .nm {
+    color: var(--color-dim);
+}
+.node[data-kind="fog"] .lbl .nm,
+.node[data-kind="lock"] .lbl .nm {
+    color: var(--color-dim);
+}
+.node[data-kind="fog"].scanned .lbl .nm {
+    color: var(--color-text);
+}
+.node .ext {
+    color: var(--color-dim);
+    font-size: var(--f12);
+}
+.node .chip {
+    font-size: var(--f12);
+    padding: 0 calc(6px * var(--u));
+}
+.node .chip.out {
+    padding: 0 calc(5px * var(--u));
+    line-height: calc(20px * var(--u));
+}
+.node:hover .nm,
+.node.sel .nm {
+    color: var(--color-bright);
+    text-decoration: underline;
+}
+.node.loc .nm {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+    text-decoration: none;
+}
+.node:focus-visible {
+    outline: none;
+}
+.node:focus-visible .lbl {
+    outline: 1px solid var(--color-dim);
+    outline-offset: 2px;
+}
+/* with the HUD cursor on, the brackets and the tag are the focus mark: a second rectangle around the label would only stack on them */
+html.hudcur .node:focus-visible .lbl,
+html.hudcur .hub .name:focus-visible,
+html.hudcur .monitor:focus-visible {
+    outline: none;
+}
+/* denied: one hard knock to one side, then back in a single cut. It never crosses its rest position. */
+.node.denied .lbl,
+.node.denied .note,
+.row.denied {
+    animation: kc-denied 0.16s steps(1) 1;
+}
+@keyframes kc-denied {
+    0% {
+        translate: 4px 0;
+    }
+    50% {
+        translate: 2px 0;
+    }
+    100% {
+        translate: none;
+    }
+}
+.node.sel .dot {
+    animation: kc-acqdot 0.18s var(--ease) 1;
+}
+@keyframes kc-acqdot {
+    from {
+        scale: 1.7;
+    }
+    to {
+        scale: 1;
+    }
+}
+.node .ring {
+    position: absolute;
+    left: calc((var(--ico) + 1px) / -2);
+    top: calc((var(--ico) + 1px) / -2);
+    width: calc(var(--ico) + 2px);
+    height: calc(var(--ico) + 2px);
+    border: 1px solid var(--color-bright);
+    opacity: 0;
+    pointer-events: none;
+}
+.node.arrive .ring {
+    animation: kc-ring 0.42s var(--ease) 1 both;
+}
+@keyframes kc-ring {
+    from {
+        transform: scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: scale(3.4);
+        opacity: 0;
+    }
+}
+.node.pass .dot {
+    animation: kc-pass 0.22s steps(1) 1;
+}
+@keyframes kc-pass {
+    0% {
+        filter: brightness(2.4) drop-shadow(0 0 6px #fff);
+        scale: 1.5;
+    }
+    50% {
+        filter: brightness(1.8);
+        scale: 1.25;
+    }
+    100% {
+        scale: 1;
+    }
+}
+
+/* one-line notes under rich rows; the redacted ones sit under the fog canvas */
+.node .note {
+    position: absolute;
+    left: var(--nx);
+    top: var(--ny);
+    height: calc(24px * var(--u));
+    line-height: calc(24px * var(--u));
+    font-size: var(--f12);
+    white-space: nowrap;
+    color: var(--color-dim);
+}
+.node[data-side="l"] .note {
+    left: auto;
+    right: var(--nx);
+}
+.node[data-kind="fog"] .note {
+    width: var(--fogw, 208px);
+    height: var(--fogh, 40px);
+    padding: calc(3px * var(--u)) calc(8px * var(--u)) 0;
+    color: var(--color-text);
+    overflow: hidden;
+    line-height: calc(18px * var(--u));
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+}
+.node[data-kind="fog"] .note .n1,
+.node[data-kind="fog"] .note .n2 {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.node[data-kind="fog"] .note .n2 {
+    font-size: max(11px, calc(11px * var(--u)));
+    line-height: calc(16px * var(--u));
+    font-style: italic;
+    color: var(--color-secondary);
+    white-space: nowrap;
+}
+.node[data-kind="fog"] .note .n2.none {
+    font-style: normal;
+    color: var(--color-dim);
+}
+.node[data-kind="fog"] .note .n2.bar {
+    width: 100%;
+    height: calc(8px * var(--u));
+    margin-top: calc(4px * var(--u));
+}
+.node[data-kind="fog"].scanned .note .n1 {
+    color: var(--color-bright);
+}
+/* scanned: the outline goes solid, the lock icon becomes a page, and the slab keeps a filled corner like the sheet it opens */
+.node[data-kind="fog"].scanned .note::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--color-text);
+}
+.app[data-proj="tree"] .node .note {
+    display: none;
+}
+.app[data-proj="tree"] .node[data-kind="fog"] .note {
+    display: block;
+    left: calc(var(--lw) + 20px);
+    top: -8px;
+    height: 16px;
+    line-height: 16px;
+    font-size: 11px;
+    width: var(--fw, 104px);
+    padding: 0 0 0 6px;
+}
+.app[data-proj="tree"] .node[data-kind="fog"] .note .n2 {
+    display: none;
+}
+.app[data-proj="tree"] #zone b {
+    display: none;
+}
+#fog {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 2;
+    image-rendering: pixelated;
+}
+/* the scan result: the slab's own card, opened out to the whole line. It unfolds over its own label row and its own slab (the
+   header restates the label it covers), it is only there while the slab is pointed at or focused, and the layout code places
+   it where it covers no neighbour. */
+.sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    width: 264px;
+    padding: 3px 10px 5px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-text);
+    font-size: max(12px, var(--f12));
+    line-height: calc(17px * max(1, var(--u)));
+    pointer-events: none;
+}
+.sheet::before {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -1px;
+    width: 7px;
+    height: 7px;
+    background: var(--color-text);
+}
+.sheet .c-h {
+    color: var(--color-dim);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.sheet .c-t {
+    color: var(--color-bright);
+}
+.sheet .c-s {
+    color: var(--color-dim);
+    white-space: pre;
+}
+.sheet .c-q {
+    color: var(--color-secondary);
+    font-style: italic;
+}
+.sheet.tight {
+    padding: 2px 10px 3px;
+    line-height: calc(15px * max(1, var(--u)));
+} /* a short band between two slabs: the same card, set closer */
+.sheet.nohead .c-h {
+    display: none;
+}
+.sheet.bare #c-t,
+.sheet.bare #c-s {
+    display: none;
+}
+.stage.co-motd .rail-motd {
+    visibility: hidden;
+} /* and, where even that is too tall, without the line that restates its label */
+.sheet[hidden] {
+    display: none;
+}
+.sheet.in {
+    animation: kc-sheet 0.16s steps(3) 1 both;
+}
+@keyframes kc-sheet {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+/* hub: the CRT portrait all roads lead to */
+.hub {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--mw, 248px);
+    z-index: 2;
+    font-size: var(--f);
+    line-height: var(--lh);
+}
+.hub .hub-prompt {
+    position: absolute;
+    left: 0;
+    top: calc(-32px * var(--u));
+    white-space: nowrap;
+}
+.monitor {
+    position: relative;
+    width: 100%;
+    height: var(--mh, 156px);
+    overflow: hidden;
+    display: block;
+    background: var(--color-bg);
+    border: 1px solid var(--color-frame);
+    border-radius: 3px;
+    cursor: pointer;
+}
+.layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.image {
+    background-image: url("../img/avatar.webp");
+    background-size: cover;
+    background-position: 50% 22%;
+    inset: -8px;
+    translate: var(--px, 0px) var(--py, 0px);
+}
+.portrait-loading .image {
+    visibility: hidden;
+}
+.splitA {
+    translate: calc(var(--px, 0px) * 1.5) var(--py, 0px);
+}
+.splitB {
+    translate: calc(var(--px, 0px) * 0.5) var(--py, 0px);
+}
+.base {
+    filter: grayscale(1) contrast(1.25) brightness(0.95);
+    animation: kc-vroll 14s steps(1) infinite;
+}
+.glitch1 {
+    filter: grayscale(1) contrast(1.25) brightness(1.15);
+    clip-path: inset(28% 0 62% 0);
+    opacity: 0;
+    animation: kc-glitch1 9s steps(1) infinite;
+}
+.glitch2 {
+    filter: grayscale(1) contrast(1.25) brightness(1.15);
+    clip-path: inset(60% 0 24% 0);
+    opacity: 0;
+    animation: kc-glitch2 11s steps(1) infinite;
+}
+.splitA {
+    filter: grayscale(1) sepia(1) hue-rotate(230deg) saturate(4) contrast(1.2);
+    mix-blend-mode: screen;
+    opacity: 0.35;
+    animation: kc-split 7s steps(1) infinite;
+}
+.splitB {
+    filter: grayscale(1) sepia(1) hue-rotate(130deg) saturate(4) contrast(1.2);
+    mix-blend-mode: screen;
+    opacity: 0.35;
+    animation: kc-split 7s steps(1) infinite reverse;
+}
+.tint {
+    background: var(--color-tint);
+    mix-blend-mode: multiply;
+    opacity: 0.8;
+}
+.mscan {
+    background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0px, rgba(0, 0, 0, 0.4) 1px, transparent 1px, transparent 3px);
+    background-size: 100% 3px;
+    animation: kc-scanscroll 1.6s linear infinite;
+}
+/* perf: while the monitor sits on the pixel grid at a whole scale (the script sets .whole: the home view, a panned stage,
+   the reading rail) the scanlines crawl by moving the layer (transform, compositor only) instead of its
+   background-position, which needs a main-thread frame and a repaint on every vsync. The layer is one 3px tile taller at
+   the top, so the tiles keep their place and the monitor's own clip still covers it at every offset. Under the title's
+   1.6 or the camera's push the two do not come out the same (a shifted raster is filtered twice), so the old loop stays. */
+.monitor.whole .mscan {
+    top: -3px;
+    animation-name: kc-scancrawl;
+}
+/* perf: the grain steps by moving the layer (transform, compositor only) instead of its background-position. It is 40px
+   larger on every side (the furthest step) and the tile origin is put back with background-position, so the same noise
+   lands on the same pixels. kc-noise itself stays as it is: .tx .static still uses it. */
+.grain {
+    inset: -40px;
+    background-position: 40px 40px;
+    background-image: var(--noise);
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    animation: kc-grain 0.6s steps(3) infinite;
+}
+.flicker {
+    background: var(--color-text);
+    opacity: 0;
+    mix-blend-mode: screen;
+    animation: kc-flicker 5s steps(1) infinite;
+}
+.glass {
+    background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 35%),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+}
+.shutterTop,
+.shutterBottom {
+    height: calc(50% + 1px);
+    background: var(--color-bg);
+    animation: kc-shutter 0.9s var(--ease) 0.25s forwards;
+}
+.shutterTop {
+    bottom: auto;
+    transform-origin: top;
+}
+.shutterBottom {
+    top: auto;
+    transform-origin: bottom;
+}
+.caption {
+    position: absolute;
+    left: calc(10px * var(--u));
+    bottom: calc(8px * var(--u));
+    font-size: var(--f12);
+    line-height: calc(22px * var(--u));
+    color: var(--color-bright);
+    text-shadow: var(--glow-bright);
+    white-space: nowrap;
+}
+.monitor.hit {
+    animation: kc-surge 0.3s steps(1) 1;
+}
+.monitor.surge {
+    animation: kc-surge2 0.7s steps(1) 3;
+}
+@keyframes kc-surge2 {
+    0% {
+        filter: brightness(1.9) contrast(1.3);
+        translate: 6px 0;
+    }
+    20% {
+        filter: brightness(1.2);
+        translate: 4px 0;
+    }
+    40% {
+        filter: brightness(1.6);
+        translate: 2px 0;
+    }
+    60%,
+    100% {
+        filter: none;
+        translate: none;
+    }
+}
+@keyframes kc-surge {
+    0% {
+        filter: brightness(2.2) contrast(1.4);
+        translate: 6px 0;
+    }
+    25% {
+        filter: invert(1) hue-rotate(180deg);
+        translate: 4px 0;
+    }
+    50% {
+        filter: brightness(1.6);
+        translate: 2px 0;
+    }
+    75%,
+    100% {
+        filter: none;
+        translate: none;
+    }
+}
+.hub .name {
+    display: inline-block;
+    margin-top: calc(14px * var(--u));
+    font-size: calc(28px * var(--u));
+    line-height: calc(34px * var(--u));
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--color-bright);
+}
+.hub .name .at {
+    color: var(--color-dim);
+}
+.hub .name:hover,
+.hub .name.sel {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+}
+.hub .tagline {
+    margin-top: calc(4px * var(--u));
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+.hub .hub-motd {
+    margin-top: calc(18px * var(--u));
+    white-space: nowrap;
+}
+.motd {
+    margin-top: calc(8px * var(--u, 1));
+    font-style: italic;
+    color: var(--color-secondary);
+}
+.hub.sm .name,
+.hub[data-variant="rail"] .name {
+    font-size: calc(22px * var(--u));
+    line-height: calc(28px * var(--u));
+    margin-top: calc(12px * var(--u));
+}
+.hub.sm .hub-motd {
+    margin-top: calc(10px * var(--u));
+}
+.hub.sm .hub-motd .prompt {
+    display: none;
+}
+.hub.sm .motd {
+    margin-top: 0;
+}
+.hub[data-variant="rail"] .hub-motd {
+    display: none;
+}
+.app.title .hub[data-variant="rail"] .hub-motd {
+    display: block;
+}
+.pressany {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 26px);
+    white-space: nowrap;
+    display: none;
+    color: var(--color-bright);
+}
+.pressany .k {
+    display: inline-block;
+    padding: 0 8px;
+    margin-left: -8px;
+    animation: kc-blink2 1s steps(1) infinite;
+}
+/* the title is a job in the foreground and waits for a key for as long as it takes. The row under the prompt picks where
+   the marker starts: the same four places `ls` prints. */
+.pressany .startrow {
+    display: flex;
+    align-items: center;
+    gap: calc(4px * var(--u));
+    margin-top: calc(6px * var(--u));
+    margin-left: -8px;
+    color: var(--color-dim);
+}
+.pressany .startrow .cd {
+    padding: 0 calc(6px * var(--u)) 0 8px;
+}
+.pressany .startrow button {
+    padding: 0 calc(8px * var(--u));
+    color: var(--color-text);
+}
+.pressany .startrow button:hover,
+.pressany .startrow button.acq {
+    color: var(--color-bright);
+}
+.pressany .startrow button[aria-pressed="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+.pressany .startrow button:focus-visible {
+    outline: none;
+}
+.app.title .pressany.on {
+    display: block;
+}
+.pressany.go .k {
+    animation: kc-go 0.18s steps(1) 1 both;
+}
+.pressany.go .startrow button[aria-pressed="true"] {
+    animation: kc-go 0.18s steps(1) 1;
+}
+@keyframes kc-blink2 {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.25;
+    }
+}
+@keyframes kc-go {
+    0%,
+    40%,
+    80% {
+        background: var(--color-bright);
+        color: var(--color-bg);
+        text-shadow: none;
+    }
+    20%,
+    60%,
+    100% {
+        background: transparent;
+        color: var(--color-bright);
+    }
+}
+
+/* the player: a diamond that walks the roads, and the frame around where it stands */
+.player {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+.player .d {
+    position: absolute;
+    left: calc(var(--mk) / -2);
+    top: calc(var(--mk) / -2);
+    width: var(--mk);
+    height: var(--mk);
+    background: var(--color-bright);
+    transform: rotate(45deg);
+    box-shadow: 0 0 12px rgba(239, 232, 255, 0.9);
+}
+.player .d::after {
+    content: "";
+    position: absolute;
+    left: calc((var(--mk) - var(--mh)) / 2);
+    top: calc((var(--mk) - var(--mh)) / 2);
+    width: var(--mh);
+    height: var(--mh);
+    background: var(--color-bg);
+}
+.player .r {
+    position: absolute;
+    left: calc(var(--mk) * -0.875);
+    top: calc(var(--mk) * -0.875);
+    width: calc(var(--mk) * 1.75);
+    height: calc(var(--mk) * 1.75);
+    border: 1px solid var(--color-bright);
+    transform: rotate(45deg);
+    animation: kc-mk 1.6s steps(5) infinite;
+}
+@keyframes kc-mk {
+    from {
+        transform: rotate(45deg) scale(0.6);
+        opacity: 0.9;
+    }
+    to {
+        transform: rotate(45deg) scale(1.5);
+        opacity: 0;
+    }
+}
+/* the facing notch: a hard wedge ahead of the diamond, turned in quarter steps to the way it last walked */
+.player .f {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform: rotate(var(--face, 0deg));
+}
+.player .f::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--mk) * 0.95);
+    top: calc(var(--mk) * -0.3);
+    border-left: calc(var(--mk) * 0.42) solid var(--color-bright);
+    border-top: calc(var(--mk) * 0.3) solid transparent;
+    border-bottom: calc(var(--mk) * 0.3) solid transparent;
+    filter: drop-shadow(0 0 4px rgba(239, 232, 255, 0.8));
+}
+.player .f::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--mk) * -1.25);
+    top: -1px;
+    width: calc(var(--mk) * 0.38);
+    height: 2px;
+    background: var(--color-dim);
+}
+.player.dock .d,
+.player.dock .r,
+.player.dock .f {
+    display: none;
+}
+.player.go .r {
+    animation: none;
+    opacity: 0;
+}
+.player:not(.go) .f {
+    display: none;
+} /* standing still, the notch would sit on the label of the node it stands on */
+.player.hide .d,
+.player.hide .r,
+.player.hide .f {
+    visibility: hidden;
+}
+.app[data-mode="read"] .player .r {
+    animation: none;
+    opacity: 0;
+}
+.app[data-proj="tree"] .player .f {
+    display: none;
+}
+#trail i {
+    position: absolute;
+    left: calc(-3px * var(--u));
+    top: calc(-3px * var(--u));
+    width: calc(6px * var(--u));
+    height: calc(6px * var(--u));
+    background: var(--color-bright);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 3;
+}
+#zone {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+#zone i {
+    position: absolute;
+    width: calc(9px * var(--u));
+    height: calc(9px * var(--u));
+    border: 0 solid var(--color-bright);
+    filter: drop-shadow(0 0 3px rgba(239, 232, 255, 0.6));
+    animation: kc-ret 3s steps(1) infinite;
+}
+#zone i:nth-child(1) {
+    left: 0;
+    top: 0;
+    border-left-width: 1px;
+    border-top-width: 1px;
+    --zx: -12px;
+    --zy: -12px;
+}
+#zone i:nth-child(2) {
+    right: 0;
+    top: 0;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    --zx: 12px;
+    --zy: -12px;
+}
+#zone i:nth-child(3) {
+    left: 0;
+    bottom: 0;
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+    --zx: -12px;
+    --zy: 12px;
+}
+#zone i:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    --zx: 12px;
+    --zy: 12px;
+}
+#zone b {
+    position: absolute;
+    right: 0;
+    top: calc(-20px * max(1, var(--u)));
+    font-weight: 400;
+    font-size: calc(11px * max(1, var(--u)));
+    line-height: calc(16px * max(1, var(--u)));
+    letter-spacing: 0.04em;
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+#zone.in i {
+    animation: kc-zin 0.26s var(--ease) 1 both;
+}
+#zone.in b {
+    animation: kc-blinkin 0.3s steps(1) 1 both;
+}
+#zone.off {
+    visibility: hidden;
+}
+@keyframes kc-zin {
+    from {
+        transform: translate(var(--zx), var(--zy));
+        opacity: 0;
+        border-color: #fff;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+@keyframes kc-ret {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    86% {
+        opacity: 1;
+    }
+    87% {
+        opacity: 0.35;
+    }
+    91% {
+        opacity: 1;
+    }
+    93% {
+        opacity: 0.35;
+    }
+    95% {
+        opacity: 1;
+    }
+}
+.app[data-mode="read"] #zone i {
+    animation: none;
+}
+
+/* corner HUD blocks */
+.hud {
+    position: absolute;
+    z-index: 2;
+}
+.hud-nav {
+    left: 32px;
+    top: 22px;
+}
+/* one way to move per layout: where the map is shown the map is the nav, so the $ ls row only exists on the rail */
+.app[data-proj="map"] .hud-nav {
+    display: none;
+}
+.hud-nav nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+    margin-left: -6px;
+}
+.hud-nav a {
+    padding: 0 6px;
+}
+.hud-nav a:hover,
+.hud-nav a.acq {
+    color: var(--color-bright);
+    text-decoration: underline;
+}
+.hud-nav a[aria-current="page"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+    text-decoration: none;
+}
+.hud-status {
+    left: 32px;
+    bottom: 22px;
+    width: 310px;
+}
+.hud-status dl {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    row-gap: 2px;
+    margin-top: 10px;
+}
+.app[data-proj="map"] .hud-status {
+    font-size: var(--t14);
+    line-height: var(--l22);
+    width: calc(310px * var(--ui));
+}
+.app[data-proj="map"] .hud-status dl {
+    grid-template-columns: calc(96px * var(--ui)) minmax(0, 1fr);
+}
+.hud-status dt {
+    color: var(--color-dim);
+}
+.hud-status dd {
+    white-space: nowrap;
+}
+/* the readout: one line along the top of the stage, like a status line. Where you stand, how much of the map this session has
+   opened, and what you point at (last, because it is the one that changes length). All of it is the player's own data. */
+.hud-read {
+    left: 32px;
+    top: 14px;
+    font-size: var(--t12);
+    line-height: calc(20px * var(--ui));
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+.hud-read dl {
+    display: flex;
+    gap: 0 20px;
+}
+.hud-read dl > div {
+    display: flex;
+    gap: 8px;
+}
+.hud-read dl > div[hidden] {
+    display: none;
+}
+/* the strip never runs off the stage: the last field, the selection, gives way first */
+.app[data-proj="map"] .hud-read {
+    max-width: calc(100% - 44px);
+}
+.hud-read dl > div:last-child {
+    min-width: 0;
+}
+.hud-read #r-sel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.hud-read #r-loc {
+    min-width: 13ch;
+}
+.hud-read dd {
+    color: var(--color-text);
+    white-space: nowrap;
+}
+/* the HUD blocks are plates over the world: when the camera pushes in or the stage is panned, the map passes under them */
+.app[data-proj="map"] .hud-status,
+.app[data-proj="map"] .hud-read {
+    background: var(--color-bg);
+    box-shadow: 0 0 0 8px var(--color-bg);
+}
+.app[data-proj="map"].nostatus .hud-status {
+    display: none;
+}
+/* a stage too short for the readout strip (or one that pans) gives the strip's row to the map, and the strip moves up into the
+   title bar beside the path (the layout code re-parents it): seen, scan and sel stay on screen at every size. loc is dropped
+   there, because the path it would repeat is right beside it. */
+.titlebar .hud-read {
+    position: static;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    background: none;
+    box-shadow: none;
+    line-height: inherit;
+    letter-spacing: 0;
+}
+.titlebar .hud-read dl > div:first-child,
+.titlebar .hud-read dl > div:last-child {
+    display: none;
+} /* sel goes too: the lock's own tag says it */
+.titlebar .hud-read dl {
+    gap: 0 16px;
+}
+.app.noread .titlebar .path,
+.app.noread .titlebar .right {
+    flex: none;
+}
+.hud-read dd.flash {
+    animation: kc-go 0.3s steps(1) 1;
+}
+.hud-read dd.full {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+    padding: 0 5px;
+    margin-left: -5px;
+}
+.hud-read dd.full.stamp {
+    animation: kc-stamp 0.5s steps(1) 1;
+}
+@keyframes kc-stamp {
+    0%,
+    40%,
+    80% {
+        background: var(--color-bright);
+        color: var(--color-bg);
+        scale: 1.25;
+    }
+    20%,
+    60% {
+        background: transparent;
+        color: var(--color-bright);
+        scale: 1.25;
+    }
+    100% {
+        scale: 1;
+    }
+}
+.hud-read dd {
+    transform-origin: left center;
+}
+.hud-tree {
+    left: 40px;
+    top: var(--tree-y, 320px);
+    display: none;
+}
+.rail-motd {
+    left: 40px;
+    top: var(--motd-y, 0);
+    display: none;
+}
+.rail-motd .motd {
+    margin: 0;
+}
+.app[data-proj="tree"] .hud-nav {
+    left: 40px;
+    top: var(--ls-y, 0);
+}
+.app[data-proj="tree"][data-mode="read"] .hud-nav {
+    display: none;
+}
+.app[data-proj="tree"] .hud-read {
+    display: none;
+}
+.app[data-proj="tree"] .hud-tree,
+.app[data-proj="tree"] .rail-motd {
+    display: block;
+}
+.app[data-proj="tree"] .hud-status {
+    left: 40px;
+    bottom: auto;
+    top: var(--status-y, 0);
+}
+.app[data-proj="tree"] .hud-status .x {
+    display: none;
+}
+.app[data-proj="tree"].nostatus .hud-status {
+    display: none;
+}
+/* laptop-sized stages give the room to the map: the status block keeps its three live rows, the rest is one `status` away */
+@media (max-height: 960px), (max-width: 1599px) {
+    .hud-status .x {
+        display: none;
+    }
+    .app[data-proj="map"] .hud-status {
+        width: calc(222px * var(--ui));
+    }
+}
+
+/* the rail scrolls when it is taller than its window: a fade and a mark at its foot until its end is on screen */
+.railmore {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--rail-width);
+    height: 44px;
+    z-index: 3;
+    pointer-events: none;
+    display: none;
+    background: linear-gradient(to bottom, rgba(7, 6, 11, 0), var(--color-bg) 78%);
+}
+.railmore i {
+    position: absolute;
+    left: 50%;
+    bottom: 7px;
+    width: 9px;
+    height: 9px;
+    margin-left: -5px;
+    border: 0 solid var(--color-text);
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    transform: rotate(45deg);
+}
+.app.rail-scrolls .railmore {
+    display: block;
+}
+/* the rail is one piece, laid out at 14px and scaled by --rk (the interface scale) */
+@media all {
+    .app[data-proj="tree"] #world,
+    .app[data-proj="tree"] .stage > .hud {
+        transform: scale(var(--rk, 1));
+        transform-origin: 0 0;
+    }
+    .app[data-proj="tree"] #world {
+        right: auto;
+        bottom: auto;
+        width: 400px;
+        height: calc(100% / var(--rk, 1));
+    }
+    .app[data-proj="tree"] .hud-tree {
+        left: calc(40px * var(--rk, 1));
+        top: calc(var(--tree-y, 320px) * var(--rk, 1));
+    }
+    .app[data-proj="tree"] .rail-motd {
+        left: calc(40px * var(--rk, 1));
+        top: calc(var(--motd-y, 0px) * var(--rk, 1));
+    }
+    .app[data-proj="tree"] .hud-nav {
+        left: calc(40px * var(--rk, 1));
+        top: calc(var(--ls-y, 0px) * var(--rk, 1));
+    }
+    .app[data-proj="tree"] .hud-status {
+        left: calc(40px * var(--rk, 1));
+        top: calc(var(--status-y, 0px) * var(--rk, 1));
+    }
+    .app[data-proj="tree"].nols .hud-nav {
+        display: none;
+    }
+}
+
+/* ---------- pane (content) ---------- */
+.panewrap {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    z-index: 4;
+    background: var(--color-bg);
+    border-left: 1px solid var(--color-frame);
+}
+.pane:focus {
+    outline: none;
+}
+.pane {
+    position: absolute;
+    inset: 0;
+    overflow: hidden auto;
+    padding: 30px 28px 28px 28px;
+    scrollbar-gutter: stable;
+    background: var(--color-bg);
+    container-type: inline-size;
+}
+@media (max-width: 1279px) {
+    .app[data-proj="map"] .pane {
+        padding: 26px 18px 24px 20px;
+    }
+}
+.app[data-proj="tree"] .pane {
+    padding: 36px 56px 48px 56px;
+}
+.app[data-mode="read"] .pane {
+    padding: 36px calc(112px * var(--ui) + 38px) 48px 56px;
+}
+/* while the map unfolds, the old pane edge is a curtain that slides off to the new one */
+#curtain {
+    position: absolute;
+    right: 100%;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: var(--color-bg);
+    border-left: 1px solid var(--color-frame);
+    z-index: -1;
+    display: none;
+    will-change: transform;
+}
+.pane > [hidden] {
+    display: none !important;
+}
+
+/* channel switch: the tube collapses to a beam, static, then opens on the new page */
+.tx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    overflow: hidden;
+    display: none;
+}
+.panewrap.txon .tx {
+    display: block;
+}
+.tx .static {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-bg);
+    background-image: var(--noise-v), var(--noise-v);
+    background-size:
+        320px 320px,
+        480px 480px;
+    image-rendering: pixelated;
+    animation:
+        kc-noise 0.12s steps(3) infinite,
+        kc-txstatic 0.3s steps(4) both;
+}
+.tx .sh {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: calc(50% + 1px);
+    background: var(--color-bg);
+    animation: kc-shutter 0.38s var(--ease) 0.05s both;
+}
+.tx .sh.t {
+    top: 0;
+    transform-origin: top;
+    border-bottom: 1px solid var(--color-dim);
+}
+.tx .sh.b {
+    bottom: 0;
+    transform-origin: bottom;
+    border-top: 1px solid var(--color-dim);
+}
+.tx .beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 1px);
+    height: 2px;
+    background: var(--color-bright);
+    box-shadow: 0 0 14px rgba(239, 232, 255, 0.9);
+    animation: kc-beam 0.3s var(--ease) both;
+}
+.tx .tear {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 18px;
+    background: var(--color-text);
+    opacity: 0.14;
+    animation: kc-tear 0.4s linear both;
+}
+@keyframes kc-txstatic {
+    from {
+        opacity: 0.9;
+    }
+    to {
+        opacity: 0;
+    }
+}
+@keyframes kc-beam {
+    0% {
+        transform: scaleX(0.15);
+        opacity: 1;
+    }
+    35% {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scaleX(1);
+        opacity: 0;
+    }
+}
+@keyframes kc-tear {
+    from {
+        transform: translateY(-20px);
+    }
+    to {
+        transform: translateY(100vh);
+    }
+}
+.pane.enter .page .row,
+.pane.enter .page .marker,
+.pane.enter .page .foot,
+.pane.enter .page .thead-row,
+.pane.enter .page .blk,
+.pane.enter .page .head3 {
+    animation: kc-rowin 0.2s steps(3) both;
+    animation-delay: calc(var(--i, 0) * 28ms + 150ms);
+}
+.pane.refilter .page .row,
+.pane.refilter .page .marker {
+    animation: kc-rowin 0.16s steps(3) both;
+    animation-delay: calc(var(--i, 0) * 16ms);
+}
+@keyframes kc-rowin {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+/* the 404: a URL can be any length, so the echoed path wraps instead of pushing the page sideways */
+.page[data-view="missing"] .file {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.phead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.filters {
+    display: flex;
+    gap: 6px;
+    font-size: var(--t12);
+}
+.filters button {
+    padding: 0 8px;
+    color: var(--color-dim);
+}
+.filters button:hover,
+.filters button.acq {
+    color: var(--color-bright);
+}
+.filters button[aria-pressed="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+}
+.marker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--t12);
+    color: var(--color-dim);
+    padding: 14px 8px 6px;
+}
+.marker i {
+    flex: 1;
+    height: 1px;
+    background: var(--color-hairline);
+}
+.row {
+    display: grid;
+    gap: 0 14px;
+    padding: 7px 8px;
+    border-top: 1px solid var(--color-hairline);
+}
+.row:last-child,
+.row.last {
+    border-bottom: 1px solid var(--color-hairline);
+}
+a.row {
+    cursor: pointer;
+}
+.row:hover,
+.row.hot,
+.row.acq,
+.blk.hot {
+    background: var(--color-hover);
+}
+.row.lrow {
+    grid-template-columns: calc(92px * var(--ui)) minmax(0, 1fr);
+}
+.row .date {
+    color: var(--color-dim);
+}
+.row .meta {
+    font-size: var(--t12);
+    color: var(--color-dim);
+    display: block;
+}
+.row .t {
+    color: var(--color-bright);
+    display: block;
+}
+.row .sub {
+    color: var(--color-dim);
+    display: block;
+}
+/* redaction: a solid bar of one fixed width stands in for a quote until its slab is scanned, so not even the length leaks */
+.redact.bar {
+    display: inline-block;
+    width: 18ch;
+    max-width: 100%;
+    height: 0.86em;
+    vertical-align: -0.1em;
+    background: var(--color-placeholder);
+}
+.foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: var(--t12);
+    color: var(--color-dim);
+    padding: 8px 8px 0;
+}
+.thead-row {
+    display: grid;
+    gap: 0 14px;
+    padding: 0 8px 6px;
+    font-size: var(--t12);
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+.pgrid {
+    grid-template-columns: calc(62px * var(--ui)) calc(92px * var(--ui)) minmax(0, 1fr);
+    align-items: baseline;
+}
+.pgrid .desc {
+    grid-column: 2 / -1;
+    color: var(--color-dim);
+}
+.pgrid .nm {
+    color: var(--color-bright);
+}
+.bgrid {
+    grid-template-columns: calc(40px * var(--ui)) calc(92px * var(--ui)) minmax(0, 1fr) auto;
+    align-items: baseline;
+}
+.bgrid .sub2 {
+    grid-column: 2 / -1;
+    color: var(--color-dim);
+}
+.bgrid .len {
+    font-size: var(--t12);
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+/* a slab's row in the listing takes the focus like any other row: the brackets frame it, enter knocks, holding enter scans */
+.row[data-slab]:focus {
+    outline: none;
+}
+html:not(.hudcur) .row[data-slab]:focus-visible {
+    outline: 1px solid var(--color-dim);
+    outline-offset: -1px;
+}
+/* the narrow pane (1024 to about 1330 wide): the listing keeps to one line per fact. The length moves down beside the subtitle
+   so the title has the row to itself, the header drops the half that names the second line, and the rows sit a little tighter. */
+@container (max-width: 352px) {
+    .bgrid {
+        column-gap: 10px;
+    }
+    .bgrid .len {
+        grid-column: 4;
+        grid-row: 2;
+    }
+    .bgrid .t {
+        grid-column: 3 / -1;
+    }
+    .bgrid .sub2 {
+        grid-column: 2 / 4;
+    }
+    .thead-row .x {
+        display: none;
+    }
+    .page {
+        gap: 20px;
+    }
+    .row {
+        padding: 5px 8px;
+    }
+}
+.blk {
+    padding: 6px 8px;
+    margin: 0 -8px;
+}
+.blk p + p {
+    margin-top: 10px;
+}
+.head3 {
+    margin-top: 10px;
+}
+
+/* reading */
+/* the column sits in the middle of the pane with its gauge beside it, at every width */
+.readpage {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: calc(760px * var(--ui));
+    margin: 0 auto;
+}
+.rhead {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+.back {
+    font-size: var(--t12);
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+.back:hover,
+.back.acq {
+    color: var(--color-bright);
+}
+.ph {
+    position: relative;
+    width: calc(720px * var(--ui));
+    max-width: 100%;
+    aspect-ratio: 2 / 1;
+    background: var(--color-well);
+    overflow: hidden;
+    display: block;
+}
+.ph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(1) contrast(1.2) brightness(0.9);
+}
+.ph .t {
+    position: absolute;
+    inset: 0;
+    background: var(--color-tint);
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+}
+.ph figcaption,
+.ph .cap {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    font-size: var(--t12);
+    color: var(--color-bright);
+}
+.ptitlerow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+.ptitle {
+    font-size: calc(28px * var(--ui));
+    line-height: calc(34px * var(--ui));
+    color: var(--color-bright);
+    letter-spacing: -0.01em;
+}
+.psub {
+    color: var(--color-dim);
+    margin-top: 4px;
+}
+.readpage .marker {
+    padding: 0;
+}
+.reading {
+    font-size: calc(15px * var(--ui));
+    line-height: calc(26px * var(--ui));
+    max-width: calc(680px * var(--ui));
+    display: flex;
+    flex-direction: column;
+    gap: calc(18px * var(--ui));
+}
+.reading a {
+    color: var(--color-bright);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-dim);
+    white-space: nowrap;
+} /* a link is one box: the lock frames one line, never the union of two */
+.dash {
+    list-style: none;
+}
+.dash li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+}
+.dash li::before {
+    content: "-";
+    color: var(--color-dim);
+}
+
+/* depth gauge: scroll position + waypoints of the open file */
+.gauge {
+    position: absolute;
+    right: max(18px, calc((100% - 760px * var(--ui) - 112px * var(--ui) - 58px) / 2));
+    top: 36px;
+    bottom: 36px;
+    width: calc(112px * var(--ui));
+    z-index: 1;
+    display: none;
+    font-size: var(--t12);
+    color: var(--color-dim);
+}
+.app[data-mode="read"] .gauge {
+    display: block;
+}
+.gauge .track {
+    position: absolute;
+    right: 8px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-frame);
+}
+.gauge .wp {
+    position: absolute;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: calc(20px * var(--ui));
+    transform: translateY(-50%);
+    white-space: nowrap;
+    padding-left: 6px;
+}
+.gauge .wp::after {
+    content: "";
+    width: 17px;
+    height: 1px;
+    background: var(--color-dim);
+}
+.gauge .wp:hover,
+.gauge .wp.acq {
+    color: var(--color-bright);
+}
+.gauge .wp.on {
+    color: var(--color-bright);
+}
+.gauge .pos {
+    position: absolute;
+    right: 4px;
+    top: 0;
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
+    background: var(--color-text);
+    box-shadow: 0 0 8px rgba(200, 180, 255, 0.5);
+    transition: top 0.12s linear;
+}
+.gauge .pct {
+    position: absolute;
+    right: 22px;
+    top: 0;
+    transform: translateY(-50%);
+    color: var(--color-text);
+    transition: top 0.12s linear;
+    background: var(--color-bg);
+    padding: 0 4px;
+    display: none;
+}
+
+/* ---------- console line + drawer ---------- */
+.console {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    padding: 0 24px;
+    border-top: 1px solid var(--color-frame);
+    background: var(--color-bg);
+    z-index: 21;
+    position: relative;
+    min-width: 0;
+}
+.app.term-open .console {
+    border-top-color: var(--color-hairline);
+}
+.console label {
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+.console .inwrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+}
+.console input {
+    all: unset;
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    color: var(--color-bright);
+    caret-color: var(--color-text);
+    text-shadow: var(--glow);
+}
+.console input::placeholder {
+    color: var(--color-placeholder);
+}
+.console.bad .inwrap {
+    animation: kc-denied 0.24s steps(1) 1;
+}
+/* ghost typing: the command a click or a key just ran, typed into the prompt. The placeholder steps aside while it plays. */
+.console .ghost {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--color-bright);
+    white-space: pre;
+    pointer-events: none;
+    display: none;
+}
+.console .ghost.on {
+    display: block;
+}
+/* pending: what the locked target would run, typed ahead in a dimmer hand. A hollow caret says it has not been entered yet;
+   a click or enter turns the same characters bright and runs them. */
+.console .ghost.pend {
+    color: var(--color-dim);
+    text-shadow: none;
+}
+.console .ghost.pend.typed::after {
+    content: "";
+    display: inline-block;
+    width: 1ch;
+    height: 1.05em;
+    margin-left: 1px;
+    vertical-align: -0.2em;
+    border: 1px solid var(--color-dim);
+}
+.console .ghost.run {
+    animation: kc-acq 0.16s steps(2) 1;
+}
+.console.ghosting input::placeholder {
+    color: transparent;
+}
+.console .hints {
+    display: flex;
+    gap: 18px;
+    font-size: var(--t12);
+    color: var(--color-dim);
+    white-space: nowrap;
+}
+.console .hints b {
+    font-weight: 400;
+    color: var(--color-text);
+}
+.hints .t,
+.hints .p,
+.app[data-mode="map"] .hints .r,
+.app[data-mode="read"] .hints .m,
+.app.term-open .hints .m,
+.app.term-open .hints .r,
+.app.term-open .hints .g {
+    display: none;
+}
+.app.pan[data-mode="map"]:not(.term-open) .hints .p {
+    display: inline;
+}
+.app.term-open .hints .t {
+    display: inline;
+}
+html.calm .app.term-open .hints .fgh {
+    display: none;
+} /* no title to bring back under reduced motion */
+.app[data-mode="read"] .hints .f {
+    display: none;
+}
+@media (max-width: 1340px) {
+    .hints .w {
+        display: none;
+    }
+}
+@media (max-width: 1100px) {
+    .hints .w2 {
+        display: none;
+    }
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 0 24px;
+    border-top: 1px solid var(--color-frame);
+    font-size: var(--t12);
+    color: var(--color-dim);
+    background: var(--color-bg);
+    z-index: 21;
+    position: relative;
+    padding-bottom: var(--sab);
+}
+.footer .links {
+    display: flex;
+    gap: 20px;
+}
+.footer a:hover,
+.footer a.acq {
+    color: var(--color-bright);
+}
+
+.termclip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: max(46vh, 300px);
+    max-height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 20;
+}
+.term {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-dim);
+    transform: translateY(101%);
+    visibility: hidden;
+    transition:
+        transform 0.24s var(--ease),
+        visibility 0s linear 0.24s;
+    pointer-events: auto;
+}
+.app.term-open .term {
+    transform: none;
+    visibility: visible;
+    transition:
+        transform 0.24s var(--ease),
+        visibility 0s;
+    box-shadow: 0 -24px 80px rgba(0, 0, 0, 0.7);
+}
+.app.term-open .termclip {
+    overflow: visible;
+}
+.term .thead {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 8px 24px;
+    border-bottom: 1px solid var(--color-hairline);
+    font-size: var(--t12);
+    color: var(--color-dim);
+}
+.term .thead > div {
+    display: flex;
+    gap: 24px;
+}
+.term .thead .ttl {
+    color: var(--color-text);
+}
+.term .thead button:hover,
+.term .thead button.acq {
+    color: var(--color-bright);
+}
+.scrollback {
+    flex: 1;
+    overflow-y: auto;
+    margin: 14px 0 10px;
+    padding: 0 24px;
+    white-space: pre-wrap;
+    display: flex;
+    flex-direction: column;
+}
+.scrollback > div:first-child {
+    margin-top: auto;
+}
+.scrollback .l-dim {
+    color: var(--color-dim);
+}
+.scrollback .l-bright {
+    color: var(--color-bright);
+}
+.scrollback > div.new {
+    animation: kc-linein 0.22s steps(2) both;
+    animation-delay: calc(var(--i, 0) * 24ms);
+}
+@keyframes kc-linein {
+    0% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+        color: var(--color-bright);
+        background: var(--color-hover);
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* ---------- global overlays ---------- */
+.ov {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+}
+.ov.scan {
+    background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0px, rgba(0, 0, 0, 0.18) 1px, transparent 1px, transparent 3px);
+}
+.ov.vig {
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+.demo {
+    position: fixed;
+    left: 50%;
+    bottom: 9px;
+    transform: translateX(-50%);
+    z-index: 40;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 1px 10px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    text-shadow: none;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.demo[hidden] {
+    display: none;
+}

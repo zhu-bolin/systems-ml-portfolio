@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en" class="cold">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bolin Zhu · ML and data engineering</title>
+    <meta name="description" content="Bolin Zhu’s portfolio: machine learning, data engineering and model evaluation. Two experiments with financial language and fraud detection you can try in the browser." />
+    <link rel="canonical" href="https://zhu-bolin.github.io/" />
+    <meta name="author" content="Bolin Zhu" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07060b" />
+
+    <!-- What LinkedIn, Discord, iMessage and others show. The addresses have to be absolute. They keep a copy of the picture, so
+         raise the number after ?v= whenever it changes. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bolin Zhu" />
+    <meta property="og:url" content="https://zhu-bolin.github.io/" />
+    <meta property="og:title" content="Bolin Zhu · ML and data engineering" />
+    <meta property="og:description" content="Two experiments with financial language and fraud detection you can try in the browser, plus a working terminal." />
+    <meta property="og:image" content="https://zhu-bolin.github.io/preview.png?v=7" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A violet monitor showing a woman in profile in front of the Chicago skyline, next to the words Bolin Zhu, ML and data engineering." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bolin Zhu · ML and data engineering" />
+    <meta name="twitter:description" content="Two experiments with financial language and fraud detection you can try in the browser, plus a working terminal." />
+    <meta name="twitter:image" content="https://zhu-bolin.github.io/preview.png?v=7" />
+    <meta name="twitter:image:alt" content="A violet monitor showing a woman in profile in front of the Chicago skyline, next to the words Bolin Zhu, ML and data engineering." />
+
+    <link rel="icon" sizes="32x32" href="favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="img/mark.svg" />
+    <link rel="apple-touch-icon" href="img/touch-icon.png" />
+
+    <!-- The faces every page paints at once; fetched alongside the scripts so the first render has them. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/fragment-mono-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/fragment-mono-latin-400-italic.woff2" />
+    <link rel="preload" as="image" href="img/avatar.webp" />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/hud.css" />
+    <link rel="stylesheet" href="css/cursor.css" />
+    <link rel="stylesheet" href="css/frames.css" />
+    <link rel="stylesheet" href="css/experiments.css" />
+</head>
+<body>
+<a class="skip" href="#pane" id="skip">skip to content</a>
+<div id="probe" aria-hidden="true"></div>
+<div class="app" id="app" data-view="home" data-mode="map" data-proj="map" data-filter="all">
+
+    <header class="titlebar">
+        <div class="left"><span class="host">zhu-bolin.github.io</span><span class="path" id="tpath">~/</span><span class="scanro" id="scanro" aria-hidden="true"></span></div>
+        <div class="right">
+            <button type="button" class="opt" id="sndbtn" aria-pressed="false" aria-label="sound off"><span class="vis"><span class="vu" aria-hidden="true"><i></i><i></i><i></i></span><span class="k">sound</span> <span class="v" id="sndv">off</span></span></button>
+            <button type="button" class="opt" id="curbtn" aria-pressed="true" aria-label="cursor arrow"><span class="vis"><span class="k">cursor</span> <span class="v" id="curv">arrow</span></span></button>
+            <button type="button" class="termbtn" id="termbtn" aria-expanded="false" aria-controls="terminal-drawer"><span class="vis"><span>&gt;_ terminal</span><span class="key" aria-hidden="true">/</span></span></button>
+            <button type="button" class="opt" id="mapbtn" aria-expanded="true" aria-controls="stage" aria-label="Map"><span class="vis"><span class="k">map</span><span class="v" id="mapv">&#9652;</span></span></button>
+            <span class="clock" id="clock">00:00:00</span>
+        </div>
+    </header>
+
+    <div class="body">
+        <aside class="stage" id="stage" aria-label="Site map">
+            <div id="world">
+            <svg class="roads" id="roads" aria-hidden="true"></svg>
+            <div id="pkts" aria-hidden="true"></div>
+
+            <div class="hub" id="hub" data-variant="full">
+                <div class="prompt hub-prompt tx-h" id="hubprompt">$ whoami</div>
+                <div class="monitor" id="monitor" role="img" aria-label="Female cyberpunk avatar on a violet CRT monitor" data-cur="link" data-node="hub">
+                    <div class="layer image base"></div>
+                    <div class="layer image glitch1"></div>
+                    <div class="layer image glitch2"></div>
+                    <div class="layer image splitA"></div>
+                    <div class="layer image splitB"></div>
+                    <div class="layer tint"></div>
+                    <div class="layer mscan"></div>
+                    <div class="layer grain"></div>
+                    <div class="layer flicker"></div>
+                    <div class="layer glass"></div>
+                    <div class="layer shutterTop"></div>
+                    <div class="layer shutterBottom"></div>
+                    <span class="caption">Bolin Zhu · Chicago</span>
+                </div>
+                <a class="name tx-h" id="hubname" href="#/" data-id="hub" tabindex="-1" aria-label="bolin@chi, home">bolin<span class="at">@</span>chi</a>
+                <div class="tagline tx-h" id="hubtag">ML · data engineering</div>
+                <div class="hub-motd"><div class="prompt tx-h" id="motdprompt">$ cat /etc/motd</div><p class="motd tx-h" id="hubmotd">What did the average hide?</p></div>
+                <div class="pressany" id="pressany"><span class="k" id="pressk">press any key</span>
+                    <div class="startrow" id="startrow" role="group" aria-label="Start in"><span class="cd" aria-hidden="true">cd</span><button type="button" data-start="home" aria-pressed="true">home/</button><button type="button" data-start="projects" aria-pressed="false">projects/</button><button type="button" data-start="blog" aria-pressed="false">blog/</button><button type="button" data-start="about" aria-pressed="false">about/</button></div>
+                </div>
+            </div>
+
+            <div id="nodes"></div>
+            <canvas id="fog" width="4" height="4" aria-hidden="true"></canvas>
+            <span class="holdcue off" id="mapcue" aria-hidden="true">hold</span>
+            <div class="sheet" id="callout" aria-hidden="true" hidden><div class="c-h" id="c-h"></div><div class="c-b"><span class="c-t" id="c-t"></span><span class="c-s" id="c-s"></span><span class="c-q" id="c-q"></span></div></div>
+            <div id="zone" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="zonelbl"></b></div>
+            <div id="trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="player dock" id="marker" aria-hidden="true"><span class="r"></span><span class="f"></span><span class="d"></span></div>
+            </div>
+            <div id="sizer" aria-hidden="true"></div>
+            <div class="strip" id="strip">
+                <div class="crumbs" id="crumbs"></div>
+                <button type="button" class="opt" id="stripbtn" aria-label="Show the map"><span class="vis"><span class="k">map</span><span class="v" id="stripv">&#9662;</span></span></button>
+            </div>
+
+            <div class="hud hud-nav">
+                <div class="prompt">$ ls</div>
+                <nav aria-label="Site" id="nav">
+                    <a href="#/" data-section="home" data-node="hub">home/</a>
+                    <a href="#/projects" data-section="projects" data-node="projects">projects/</a>
+                    <a href="#/blog" data-section="blog" data-node="blog">blog/</a>
+                    <a href="#/about" data-section="about" data-node="about">about/</a>
+                </nav>
+            </div>
+
+            <div class="hud hud-tree prompt">$ tree ~</div>
+
+            <div class="hud hud-status">
+                <div class="prompt">$ status</div>
+                <dl>
+                    <dt>user</dt><dd><span class="chip inv" style="font-size: inherit">Bolin Zhu</span></dd>
+                    <dt>uptime</dt><dd id="uptime">0d 00:00:00</dd>
+                    <dt>base</dt><dd>Chicago, IL</dd>
+                    <dt class="x">focus</dt><dd class="x">model evaluation</dd>
+                    <dt class="x">degree</dt><dd class="x">BS Data Science</dd>
+                    <dt class="x">projects</dt><dd class="x">2 selected</dd>
+                    <dt class="x">posts</dt><dd class="x">1</dd>
+                </dl>
+            </div>
+
+            <div class="hud hud-read" id="readout">
+                <dl aria-hidden="true">
+                    <div><dt>loc</dt><dd id="r-loc">~/</dd></div>
+                    <div id="r-atw" hidden><dt>at</dt><dd id="r-at"></dd></div>
+                    <div><dt>seen</dt><dd id="r-seen">1/7</dd></div>
+                    <div><dt>scan</dt><dd id="r-scan">0/2</dd></div>
+                    <div><dt>sel</dt><dd id="r-sel">--</dd></div>
+                </dl>
+            </div>
+
+            <div class="hud rail-motd"><p class="motd">What did the average hide?</p></div>
+        </aside>
+
+        <div class="panewrap" id="panewrap">
+            <main class="pane" id="pane" tabindex="-1">
+
+                <section class="page" data-view="home">
+<div class="phead"><h1 class="prompt" data-fx="type">$ tail -f ~/bolin.log</h1>
+<div class="filters" role="group" aria-label="Filter log" id="filters"><button type="button" aria-pressed="true" data-f="all"><span class="vis">all</span></button><button type="button" aria-pressed="false" data-f="proj"><span class="vis">proj</span></button><button type="button" aria-pressed="false" data-f="post"><span class="vis">post</span></button><button type="button" aria-pressed="false" data-f="notes"><span class="vis">notes</span></button></div></div>
+<div id="log"><div class="lgroup"><div class="marker"><span>selected work</span><i></i><span class="cnt">2</span></div>
+<a class="row lrow" href="#/projects/sentiment" data-type="proj" data-node="sentiment"><span><span class="date">2026-12</span><span class="meta">NLP</span></span><span><span class="t">Financial sentiment</span><span class="sub">FinBERT got all 45 negative sentences right in this run.</span></span></a>
+<a class="row lrow" href="#/projects/fraud" data-type="proj" data-node="a"><span><span class="date">2026-12</span><span class="meta">risk</span></span><span><span class="t">Fraud coverage</span><span class="sub">I got 95% coverage. Then I checked just the fraud cases.</span></span></a>
+</div><div class="lgroup"><div class="marker"><span>field notes</span><i></i><span class="cnt">3</span></div>
+<a class="row lrow" href="#/blog/001" data-type="post" data-node="001"><span><span class="date">2026-12</span><span class="meta">1 min</span></span><span><span class="t">The second request</span><span class="sub">Why was Qwen so slow?</span></span></a>
+<a class="row lrow" href="#/projects" data-type="notes" data-node="s"><span><span class="date">S/</span><span class="meta">hold</span></span><span><span class="t">Retry log<span class="holdcue" aria-hidden="true">hold</span></span><span class="sub"><span class="redact bar" data-q="s" role="img" aria-label="Hold to reveal"></span></span></span></a>
+<a class="row lrow" href="#/projects" data-type="notes" data-node="w"><span><span class="date">W/</span><span class="meta">hold</span></span><span><span class="t">Threshold log<span class="holdcue" aria-hidden="true">hold</span></span><span class="sub"><span class="redact bar" data-q="w" role="img" aria-label="Hold to reveal"></span></span></span></a>
+</div><div class="foot"><span id="logcount">5 entries · selected work</span><span id="logfilter">filter: all</span></div></div></section>
+<section class="page" data-view="projects" hidden><h1 class="prompt" data-fx="type">$ ls -la ~/projects</h1><div><div class="thead-row pgrid"><span>STATE</span><span>DATE</span><span>NAME<span class="x"> · DESCRIPTION</span></span></div>
+<a class="row pgrid" href="#/projects/sentiment" data-node="sentiment"><span><span class="chip inv">LIVE</span></span><span class="date">2026-12</span><span class="nm">NLP/</span><span class="desc">I gave four models the same 339 sentences from financial news. See who got what wrong.</span></a>
+<a class="row pgrid" href="#/projects/fraud" data-node="a"><span><span class="chip inv">LIVE</span></span><span class="date">2026-12</span><span class="nm">Risk/</span><span class="desc">Leave the target at 95% and give fraud its own cutoff. Watch the second bar.</span></a>
+<div class="row pgrid" data-node="s" data-slab="s" data-cur="deny" tabindex="0" role="button"><span><span class="chip out">LOG</span></span><span class="date">--</span><span class="nm">S/<span class="holdcue" aria-hidden="true">hold</span></span><span class="desc">[SCAN] <span class="redact bar" data-q="s" role="img" aria-label="Hold to reveal"></span></span></div><div class="row pgrid" data-node="w" data-slab="w" data-cur="deny" tabindex="0" role="button"><span><span class="chip out">LOG</span></span><span class="date">--</span><span class="nm">W/<span class="holdcue" aria-hidden="true">hold</span></span><span class="desc">[SCAN] <span class="redact bar" data-q="w" role="img" aria-label="Hold to reveal"></span></span></div><div class="foot"><span>2 projects · hold a log or type scan s or scan w</span></div></div></section>
+<section class="page" data-view="blog" hidden><h1 class="prompt" data-fx="type">$ ls -la ~/blog</h1><div><div class="thead-row bgrid"><span>ID</span><span>DATE</span><span>TITLE</span><span>LENGTH</span></div>
+<a class="row bgrid last" href="#/blog/001" data-node="001"><span><span class="chip inv">001</span></span><span class="date">2026-12</span><span class="t">The second request</span><span class="len">1 min</span><span class="sub2">I checked how many times I’d actually called Qwen.</span></a></div><div><h2 class="prompt">$ head ~/blog/001.md</h2><div class="head3" data-cur="text">I had 339 sentences to test. Why was I asking Qwen the same question twice?</div></div></section>
+<section class="page" data-view="about" hidden><div><h1 class="prompt" data-fx="type">$ cat ~/about/whoami</h1><div class="blk" data-node="whoami" id="profile" data-cur="text"></div></div>
+<div><h2 class="prompt">$ cat ~/about/history</h2><div class="blk" data-node="history" id="historyBio" data-cur="text"></div></div>
+<div class="reading"><a href="Bolin-Zhu-Resume.pdf" target="_blank" rel="noopener">View résumé (PDF)</a></div></section>
+<section class="page" data-view="missing" hidden>
+                    <h1 class="prompt file" data-fx="type" id="missing-cmd">$ cat ~/</h1>
+                    <div class="dim file" id="missing-err">cat: no such file or directory</div>
+                    <div><a class="back" href="#/">~/</a></div>
+                </section>
+
+                <article class="readpage" data-view="sentiment" hidden>
+<div class="rbar"><a class="back" href="#/projects">~/projects</a><div class="wps"></div><span class="pct" aria-hidden="true">0%</span></div>
+<div class="rhead"><div class="prompt" data-fx="type">$ cat ~/projects/sentiment/README.md</div><a class="back" href="#/projects">~/projects</a></div>
+<div class="ptitlerow"><div><h1 class="ptitle" data-fx="decode"># Financial sentiment</h1><div class="psub">PyTorch · Hugging Face · DSPy</div></div></div>
+<div class="experiment" id="lab-sentiment"></div>
+<div class="marker" data-wp="method"><span>2026-12</span><i></i><span>method</span></div><div class="reading" data-cur="text"><p>Say a company reports lower costs. The number went down, but that’s good news for the company. I wanted to see how well four models could tell positive, negative and neutral news apart.</p><p>I fine-tuned FinBERT and DistilBERT on 1,581 examples and used GEPA to tune Qwen’s prompt. I kept the same 339 sentences out of training and tuning for the final test.</p></div><div class="marker" data-wp="latency"><span>2026-12</span><i></i><span>latency</span></div><div class="reading" data-cur="text"><p>Qwen took 560 ms per sentence. I checked the logs and realized I was usually timing two calls. Asking for JSON up front brought the median down to 254 ms. <a href="#/blog/001">Why I ended up asking twice</a>.</p></div><div class="marker" data-wp="limits"><span>2026-12</span><i></i><span>limits</span></div><div class="reading" data-cur="text"><p>GPT got seven more right than the FinBERT run here. I’d be careful calling that a win. It’s a small gap, and GPT may have seen this public dataset before. I also timed GPT over the internet, Qwen over local HTTP and both BERT models in the same Python process.</p></div>
+<div class="reading"><p><a href="https://github.com/zhu-bolin/financial-llm-eval" target="_blank" rel="noopener">View code and results on GitHub</a></p><p><a href="https://arxiv.org/abs/1307.5336" target="_blank" rel="noopener">Financial PhraseBank</a> · Malo et al. · CC BY-NC-SA 3.0</p></div>
+<div class="marker" data-wp="EOF"><i></i><span>EOF · Bolin Zhu</span><i></i></div><a class="back backend" href="#/projects">~/projects</a></article>
+<article class="readpage" data-view="fraud" hidden>
+<div class="rbar"><a class="back" href="#/projects">~/projects</a><div class="wps"></div><span class="pct" aria-hidden="true">0%</span></div>
+<div class="rhead"><div class="prompt" data-fx="type">$ cat ~/projects/fraud/README.md</div><a class="back" href="#/projects">~/projects</a></div>
+<div class="ptitlerow"><div><h1 class="ptitle" data-fx="decode"># Fraud coverage</h1><div class="psub">NumPy · scikit-learn · MAPIE</div></div></div>
+<div class="experiment" id="lab-fraud"></div>
+<div class="marker" data-wp="method"><span>2026-12</span><i></i><span>method</span></div><div class="reading" data-cur="text"><p>I had about 1.85 million simulated card payments and only 9,651 were fraud. I got 95% coverage overall. When I filtered down to the payments I actually cared about, I got 13.9%.</p><p>Almost every payment was legitimate, so those payments pretty much decided the cutoff. I gave fraud its own cutoff, worked it out in NumPy and checked it against MAPIE. The numbers here use the corrected rank calculation and average 50 calibration splits.</p></div><div class="marker" data-wp="limits"><span>2026-12</span><i></i><span>limits</span></div><div class="reading" data-cur="text"><p>Say someone steals your card and buys something. If the model gives me both answers, “fraud” and “legit,” the right answer is in there. That counts as covered. I still need someone to check the charge.</p><p>At the 95% target, giving fraud its own cutoff brought fraud coverage up to 95.0%. I tried those same cutoffs on the next six months and got 93.1%. At a 99% target, 3.8% of the original payments would need a person to review them.</p></div>
+<div class="reading"><p><a href="https://github.com/zhu-bolin/conformal-fraud-detection" target="_blank" rel="noopener">View code and results on GitHub</a></p><p>Simulated card transactions · class-conditional and marginal conformal prediction</p></div>
+<div class="marker" data-wp="EOF"><i></i><span>EOF · Bolin Zhu</span><i></i></div><a class="back backend" href="#/projects">~/projects</a></article>
+<article class="readpage" data-view="post001" hidden>
+<div class="rbar"><a class="back" href="#/blog">~/blog</a><div class="wps"></div><span class="pct" aria-hidden="true">0%</span></div>
+<div class="rhead"><div class="prompt" data-fx="type">$ cat ~/blog/001.md</div><a class="back" href="#/blog">~/blog</a></div>
+<div class="ptitlerow"><div><h1 class="ptitle" data-fx="decode"># The second request</h1><div class="psub">339 sentences, 274 retries</div></div></div>
+
+<div class="marker" data-wp="entry"><span>2026-12</span><i></i><span>entry</span></div><div class="reading" data-cur="text"><div id="postBody"></div><p><a href="#/projects/sentiment">Try the two Qwen prompts</a></p></div>
+
+<div class="marker" data-wp="EOF"><i></i><span>EOF · Bolin Zhu</span><i></i></div><a class="back backend" href="#/blog">~/blog</a></article>
+<div class="pfoot"><span>zhu-bolin.github.io</span><span>© <span id="pyear">2026</span> Bolin Zhu</span></div>
+            </main>
+            <div id="curtain" aria-hidden="true"></div>
+            <div class="tx" aria-hidden="true"><div class="static"></div><div class="sh t"></div><div class="sh b"></div><div class="beam"></div><div class="tear"></div></div>
+            <div class="say" id="say" aria-hidden="true"></div>
+            <div class="gauge" id="gauge" aria-label="Waypoints in this file"><div class="track"></div><div class="pos" id="gpos"></div><div class="pct" id="gpct" aria-hidden="true">0%</div></div>
+        </div>
+
+        <div class="railmore" aria-hidden="true"><i></i></div>
+        <div class="termclip">
+            <section class="term" id="terminal-drawer" aria-label="Terminal">
+                <div class="thead">
+                    <div><span class="ttl">terminal</span><span id="termpath">bolin@chi:~/</span></div>
+                    <div><span class="opt2">↑↓ history</span><span class="opt2">tab complete</span><button type="button" id="termclose"><span class="kbd">esc</span>close ×</button></div>
+                </div>
+                <div class="scrollback" id="scrollback" role="log" aria-live="polite" aria-label="Terminal output" data-cur="text"></div>
+            </section>
+        </div>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Quick commands"></div>
+
+    <div class="console" id="console">
+        <label for="cmd" id="cprompt">bolin@chi:~/$</label>
+        <div class="inwrap">
+            <input id="cmd" type="text" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" inputmode="text" placeholder="help">
+            <span class="ghost" id="ghost" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="opt" id="runbtn" aria-label="Run the command"><span class="vis">run</span></button>
+        <div class="hints" aria-hidden="true">
+            <span class="th"><b>tap</b> walk</span><span class="th"><b>hold</b> scan</span>
+            <span class="m"><b>arrows</b> walk</span><span class="m"><b>enter</b> open</span><span class="m f"><b>hold</b> scan</span>
+            <span class="r"><b>[ ]</b> waypoints</span>
+            <span class="p"><b>drag</b> pan</span>
+            <span class="g w2"><b>esc</b> cd ..</span><span class="g w"><b>1-4</b> jump</span><span class="g"><b>/</b> shell</span>
+            <span class="t"><b>↑↓</b> history</span><span class="t"><b>tab</b> complete</span><span class="t fgh"><b>fg</b> title</span><span class="t"><b>esc</b> close</span>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="links">
+            <a href="mailto:bolinzhu701@gmail.com">bolinzhu701@gmail.com</a>
+            <a href="https://www.linkedin.com/in/bolin-zhu/" target="_blank" rel="noreferrer">linkedin</a>
+            <a href="https://github.com/zhu-bolin" target="_blank" rel="noreferrer">github</a>
+            <a href="Bolin-Zhu-Resume.pdf" target="_blank" rel="noreferrer">resume</a>
+        </div>
+        <div>© <span id="year">2026</span> Bolin Zhu</div>
+    </footer>
+
+    <div class="sr" aria-live="polite" id="announce"></div>
+</div>
+<div class="tframe" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="j" id="tjob">[1]+  Running                 whoami</span><span class="l">zhu-bolin.github.io</span><span class="r">© <span id="tyear">2026</span> Bolin Zhu</span></div>
+<div id="tcard" hidden>
+    <div class="tc">
+        <div class="tl"><div class="prompt tx-h" id="t-prompt">$ whoami</div><div class="monitor" id="tmon" role="img" aria-label="Female cyberpunk avatar on a violet CRT monitor"></div></div>
+        <div class="tr">
+            <div class="name tx-h" id="t-name">bolin<span class="at">@</span>chi</div>
+            <div class="tagline tx-h" id="t-tag">ML · data engineering</div>
+            <div class="tm"><div class="prompt tx-h" id="t-motdp">$ cat /etc/motd</div><p class="motd tx-h" id="t-motd">What did the average hide?</p></div>
+            <div class="pressany" id="t-press"><span class="k" id="t-pressk">tap to start</span>
+                <div class="startrow" id="t-start" role="group" aria-label="Start in"><span class="cd" aria-hidden="true">cd</span><button type="button" data-start="home" aria-pressed="true"><span class="vis">home/</span></button><button type="button" data-start="projects" aria-pressed="false"><span class="vis">projects/</span></button><button type="button" data-start="blog" aria-pressed="false"><span class="vis">blog/</span></button><button type="button" data-start="about" aria-pressed="false"><span class="vis">about/</span></button></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="xh v" id="xhv" aria-hidden="true"></div><div class="xh h" id="xhh" aria-hidden="true"></div>
+<div class="sweep" aria-hidden="true"></div>
+<div class="ov scan" aria-hidden="true"></div>
+<div class="ov vig" aria-hidden="true"></div>
+<div class="demo" id="demotag" hidden>demo=tour · any key takes over</div>
+
+<div id="sgauge" class="off" data-at="up" aria-hidden="true"><span><span class="gl" id="sg-l">scan</span><span id="sg-n"></span></span><span class="gp" id="sg-p">00%</span><span class="gb" id="sg-b"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="gs"></span></div>
+<div id="bz" aria-hidden="true"><i></i><b></b></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="ghosts" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="brk" class="off" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tag" class="off" aria-hidden="true"></div>
+<div id="cur" class="off" data-s="idle" aria-hidden="true">
+    <!-- One wrapper per skin: <div class="skin skin-KEY">. Only the wrapper of the active skin (html[data-cursor="KEY"]) is shown.
+         The hotspot is 0,0 of #cur. Register the key in SKINS (script, "SKIN REGISTRY") and put its CSS at "SKIN CSS". -->
+    <div class="skin skin-arrow">
+        <svg class="g g-arrow" width="22" height="22" viewBox="0 0 22 22"><path d="M0 0H16V4H12V8H8V12H4V16H0Z M11 11H15V15H11Z M17 17H20V20H17Z" fill="#efe8ff" stroke="#07060b" stroke-width="1.5" paint-order="stroke"/></svg>
+        <svg class="g g-press" width="13" height="13" viewBox="0 0 13 13"><path d="M2 2H11V11H2Z" fill="#ffffff" stroke="#07060b" stroke-width="1.5" paint-order="stroke"/></svg>
+        <svg class="g g-ibeam" width="11" height="24" viewBox="0 0 11 24"><path d="M1 1H10M1 23H10M5.5 1V23" fill="none" stroke="#07060b" stroke-width="4"/><path d="M1 1H10M1 23H10M5.5 1V23" fill="none" stroke="#efe8ff" stroke-width="2"/></svg>
+        <span class="g g-block"></span>
+        <svg class="g g-deny" width="21" height="21" viewBox="0 0 21 21"><path class="bx" d="M1 1H20V20H1Z" fill="#07060b" stroke="#efe8ff" stroke-width="2"/><path class="xx" d="M5.5 5.5L15.5 15.5M15.5 5.5L5.5 15.5" fill="none" stroke="#efe8ff" stroke-width="2.5"/></svg>
+        <svg class="g g-ring" width="38" height="38" viewBox="0 0 38 38"><path class="tr" d="M19 2.5H35.5V35.5H2.5V2.5H19"/><path class="pr" pathLength="100" d="M19 2.5H35.5V35.5H2.5V2.5H19"/></svg>
+    </div>
+    <div class="skin skin-waypoint" data-h="5">
+        <svg class="wp" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">
+            <!-- idle: an open reticle. Four corners of a diamond with the sides left out (so it is a sight round a hot point, not a
+                 second copy of the solid marker on the map), the leading corner broken off and running 2px ahead, and a 4px pip on the
+                 hot point itself. .wp-c is drawn facing east, .wp-d facing south-east; both turn in 90 degree steps. -->
+            <g class="wp-idle">
+                <g class="wp-face wp-c">
+                    <path class="wp-glass" d="M4 -6L0 -10L-10 0L0 10L4 6Z"/>
+                    <path class="wp-k" d="M4 -6L0 -10L-4 -6M-6 -4L-10 0L-6 4M-4 6L0 10L4 6"/>
+                    <path class="wp-s" d="M4 -6L0 -10L-4 -6M-6 -4L-10 0L-6 4M-4 6L0 10L4 6"/>
+                    <path class="wp-tip" d="M6 -6L12 0L6 6Z"/>
+                </g>
+                <g class="wp-face wp-d">
+                    <path class="wp-glass" d="M0 -10L10 0L0 10L-10 0Z"/>
+                    <path class="wp-k" d="M9 1L10 0L6 -4M4 -6L0 -10L-4 -6M-6 -4L-10 0L-6 4M-4 6L0 10L1 9"/>
+                    <path class="wp-s" d="M9 1L10 0L6 -4M4 -6L0 -10L-4 -6M-6 -4L-10 0L-6 4M-4 6L0 10L1 9"/>
+                    <path class="wp-tip" d="M10 2V10H2Z"/>
+                </g>
+                <rect class="wp-pip" x="-2" y="-2" width="4" height="4"/>
+            </g>
+            <!-- link: the frame folds away and two chevrons are left, one above and one below the hot point, so the letter under it
+                 is never covered. The lock itself is the brackets' job. -->
+            <g class="wp-link">
+                <path class="wp-ring" d="M0 -10L10 0L0 10L-10 0Z"/>
+                <path class="wp-k" d="M-4 -12L0 -8L4 -12M-4 12L0 8L4 12"/>
+                <path class="wp-s" d="M-4 -12L0 -8L4 -12M-4 12L0 8L4 12"/>
+            </g>
+            <!-- press: the notch shuts, the diamond stamps solid -->
+            <g class="wp-press">
+                <g class="wp-ticks">
+                    <path class="wp-k" d="M0 -8.5V-12.5M8.5 0H12.5M0 8.5V12.5M-8.5 0H-12.5"/>
+                    <path class="wp-s" d="M0 -9V-12M9 0H12M0 9V12M-9 0H-12"/>
+                </g>
+                <path class="wp-slab" d="M0 -6L6 0L0 6L-6 0Z"/>
+                <rect class="wp-eye" x="-1" y="-1" width="2" height="2"/>
+            </g>
+            <!-- text and caret: an i-beam with chevron serifs, the diamond threaded on it at the hotspot -->
+            <g class="wp-beam">
+                <path class="wp-k" d="M-4.7 -12.7L0 -8L4.7 -12.7M0 -8V8M-4.7 12.7L0 8L4.7 12.7"/>
+                <path class="wp-s" d="M-4 -12L0 -8L4 -12M0 -8V8M-4 12L0 8L4 12"/>
+                <path class="wp-knot" d="M0 -3L3 0L0 3L-3 0Z"/>
+                <rect class="wp-block" x="6" y="-8" width="6" height="16"/>
+            </g>
+            <!-- deny: a barred diamond that flips between two solid forms, never blank -->
+            <g class="wp-deny">
+                <path class="wp-k" d="M0 -8L8 0L0 8L-8 0Z"/>
+                <path class="wp-bx" d="M0 -8L8 0L0 8L-8 0Z"/>
+                <path class="wp-bar" d="M-4 0H4"/>
+            </g>
+            <!-- hold to scan: the gauge runs round the four sides while the core grows to fill it -->
+            <g class="wp-hold">
+                <path class="wp-k" d="M0 -14L14 0L0 14L-14 0Z"/>
+                <path class="wp-track" d="M0 -14L14 0L0 14L-14 0Z"/>
+                <path class="wp-prog" pathLength="100" d="M0 -14L14 0L0 14L-14 0Z"/>
+                <path class="wp-core" d="M0 -8L8 0L0 8L-8 0Z"/>
+            </g>
+        </svg>
+    </div>
+    <div class="skin skin-prompt">
+        <!-- Drawn on a 4px lattice with the hotspot at 0,0. skin.css sizes the svg in whole lattice pixels (4, 5 or 6 per cell), so every edge lands on a device pixel. -->
+        <svg class="pr" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <!-- idle: the wedge (its apex is the hotspot) and the block caret waiting behind it -->
+            <g class="pr-idle">
+                <path class="pr-w" d="M0 0H16V4H8V8H4V16H0Z"/>
+                <path class="pr-c" d="M12 12H20V28H12Z"/>
+            </g>
+            <!-- link: the underscore. Centred under the hot point and clear of the letter there. pr-u3 and pr-u2 are the two thicker
+                 bars it thins from when it locks on (60ms each); they grow downward, away from the word. -->
+            <g class="pr-link">
+                <path class="pr-u3" d="M-10 16H10V32H-10Z"/>
+                <path class="pr-u2" d="M-10 16H10V24H-10Z"/>
+                <path class="pr-u" d="M-10 16H10V20H-10Z"/>
+            </g>
+            <!-- press: Enter. The caret slams into the crook of the wedge and the two fuse into one solid block. -->
+            <g class="pr-press">
+                <path class="pr-k" d="M0 0H16V16H0Z"/>
+                <path class="pr-slug" d="M8 4H16V16H4V8H8Z"/>
+                <path class="pr-wf" d="M0 0H16V4H8V8H4V16H0Z"/>
+                <path class="pr-pu" d="M-10 16H10V28H-10Z"/>
+            </g>
+            <!-- caret (over the console input): the prompt in reading order, wedge then a blinking block; the hotspot is the block's left edge -->
+            <g class="pr-caret">
+                <path class="pr-w" d="M-20 -10H-12V-6H-8V-2H-4V2H-8V6H-12V10H-20V6H-16V2H-12V-2H-16V-6H-20Z"/>
+                <path class="pr-c" d="M0 -10H8V10H0Z"/>
+            </g>
+            <!-- deny: a refused command. The wedge holds, the caret is struck out to a pixel cross. -->
+            <g class="pr-deny">
+                <path class="pr-w" d="M0 0H16V4H8V8H4V16H0Z"/>
+                <path class="pr-x" d="M12 12h4v4h-4zM28 12h4v4h-4zM16 16h4v4h-4zM24 16h4v4h-4zM20 20h4v4h-4zM16 24h4v4h-4zM24 24h4v4h-4zM12 28h4v4h-4zM28 28h4v4h-4z"/>
+            </g>
+            <!-- hold to scan: the prompt types a row of blocks. Fogged cells turn solid, half a cell at a time, as --p runs 0 to 1. -->
+            <g class="pr-hold">
+                <path class="pr-w" d="M0 0H16V4H8V8H4V16H0Z"/>
+                <path class="pr-bed" d="M12 12h8v16h-8zM24 12h8v16h-8zM36 12h8v16h-8zM48 12h8v16h-8z"/>
+                <path class="pr-fog" d="M12 12h4v4h-4zM16 16h4v4h-4zM12 20h4v4h-4zM16 24h4v4h-4zM24 12h4v4h-4zM28 16h4v4h-4zM24 20h4v4h-4zM28 24h4v4h-4zM36 12h4v4h-4zM40 16h4v4h-4zM36 20h4v4h-4zM40 24h4v4h-4zM48 12h4v4h-4zM52 16h4v4h-4zM48 20h4v4h-4zM52 24h4v4h-4z"/>
+                <rect class="pr-col" style="--t: 0.0625" x="12" y="12" width="4" height="16"/>
+                <rect class="pr-col" style="--t: 0.1875" x="16" y="12" width="4" height="16"/>
+                <rect class="pr-col" style="--t: 0.3125" x="24" y="12" width="4" height="16"/>
+                <rect class="pr-col" style="--t: 0.4375" x="28" y="12" width="4" height="16"/>
+                <rect class="pr-col" style="--t: 0.5625" x="36" y="12" width="4" height="16"/>
+                <rect class="pr-col" style="--t: 0.6875" x="40" y="12" width="4" height="16"/>
+                <rect class="pr-col" style="--t: 0.8125" x="48" y="12" width="4" height="16"/>
+                <rect class="pr-col" style="--t: 0.9375" x="52" y="12" width="4" height="16"/>
+            </g>
+        </svg>
+        <!-- text (over reading copy): the caret thinned to a bar, with no motion at all -->
+        <i class="pr-bar"></i>
+    </div>
+    <div class="skin skin-beam">
+        <i class="bm-halo"></i>
+        <i class="bm-sm"></i>
+        <span class="bm-k">
+            <i class="bm-core"></i>
+            <span class="bm-tick"><i></i><i></i><i></i><i></i></span>
+            <span class="bm-fl"><i></i><i></i></span>
+            <span class="bm-sp"><i></i><i></i><i></i><i></i></span>
+            <span class="bm-ib"><i></i><i></i><i></i><i></i></span>
+            <i class="bm-cell"></i>
+        </span>
+        <i class="bm-bl"></i>
+        <span class="bm-st"><i class="bm-n"></i><i class="bm-c"></i></span>
+        <span class="bm-gg"><span class="bm-gk"><i></i><i></i><i></i><i></i><b></b></span></span>
+    </div>
+    <!-- SKIN MARKUP -->
+</div>
+<script src="js/site.js"></script>
+<script src="js/results.js"></script>
+<script src="js/experiments.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/map.js"></script>
+<script src="js/launch.js"></script>
+</body>
+</html>

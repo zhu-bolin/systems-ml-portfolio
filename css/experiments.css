@@ -1,0 +1,23 @@
+.experiment{margin:1.75rem 0 2rem;border:1px solid #3c3157;padding:clamp(12px,2vw,26px);color:#ddcffb;background:#0c0914;line-height:1.6;font-size:16px}
+.experiment button{font:inherit;border:1px solid #41365a;padding:7px 12px;background:#0c0914;color:#c4b3e6;flex:1 0 auto;min-height:38px;font-size:14px}
+.experiment button:hover,.experiment button:focus-visible{outline:1px solid #fff}
+.experiment button[aria-pressed=true]{color:#100a1c;background:#cbb6fa;border-color:#cbb6fa}
+.labtitle{margin-bottom:12px;color:#ac97dd;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.readval,.barlabel{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.readval{margin:23px 0 12px}.readval strong{font-size:clamp(22px,2.3vw,29px);font-weight:400;color:#efe8ff}
+.matrix{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:3px;margin:12px 0}
+.matrix i{height:clamp(7px,1vw,13px);background:#c9acfe}
+.matrix .bit0{background:#ff996e}.matrix .bit2{background:#7be6dd}
+.legend{font-size:14px;color:#c3afe6;overflow-wrap:anywhere}
+.legend span{color:#ff996e}.legend b{color:#7be6dd}
+.experiment p{margin:16px 0 10px;font-size:16px}.barlabel{font-size:15px;margin:15px 0 6px}
+.experiment .track{background:#271d3e;height:12px}.experiment .track i{height:100%;display:block;background:repeating-linear-gradient(90deg,#c2a9fd 0 6px,#645781 6px 7px)}
+#profile p,#historyBio p,#postBody p{margin:12px 0 18px}.reading a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.experiment button{font-size:14px;padding:8px}.matrix{gap:2px}.legend,.barlabel{font-size:14px}.experiment p{font-size:15px}}
+
+.experiment{container-type:inline-size}
+.seg[aria-label="model"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@container(max-width:440px){.seg[aria-label="model"]{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{padding:6px 2px;line-height:1.2;overflow-wrap:anywhere}}
+@container(max-width:250px){.seg[aria-label="model"] button{font-size:13px}}
+.experiment button{text-align:center}.seg[aria-label="threshold"] button{padding-inline:7px}@media(max-width:520px){.experiment button{min-height:44px}.experiment{margin-top:1rem}.labtitle{line-height:1.45}.experiment .barlabel{margin-top:10px}}

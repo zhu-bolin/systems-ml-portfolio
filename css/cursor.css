@@ -1,0 +1,1649 @@
+/* ---------- the cursor host: it tracks, locks and tags. The glyph is a skin, picked by html[data-cursor="KEY"] ---------- */
+/* Contract: one wrapper <div class="skin skin-KEY"> per skin inside #cur; the hotspot is 0,0 of #cur; the host sets
+   #cur[data-s] to idle | link | press | text | caret | deny, adds .holding and --p (0..1) while a slab is being scanned,
+   and keeps --cs on the root (1 up to 1440 wide, 1.5 from 1920). Everything a skin owns is scoped under html[data-cursor="KEY"].
+   The hotspot is placed on whole pixels. A hold from the keyboard parks #cur on the slab (data-s="deny" plus .holding) until the key
+   comes up. Skins in the cycle: arrow (default), prompt, waypoint, beam, then os. Their hooks are in the SKIN HOOKS script.
+   While a hold is running (.holding) a skin shows its gauge and nothing that says refused: the scan is working. */
+#cur,
+#brk,
+#tag,
+#fx {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 60;
+}
+#cur {
+    width: 0;
+    height: 0;
+    display: none;
+    will-change: transform;
+    --p: 0;
+}
+#brk,
+#tag {
+    display: none;
+}
+html.hudcur #cur,
+html.hudcur #brk,
+html.hudcur #tag {
+    display: block;
+}
+/* native cursor (picked with c, or forced by reduced motion): no glyph and no brackets, but a slab still has to say what it wants.
+   The host sets html.tagonly while a slab's tag (hold to scan, scan NN%, permission denied) has something to say. */
+html.tagonly:not(.hudcur) #tag {
+    display: block;
+}
+#cur.off,
+#brk.off,
+#tag.off,
+#tag:empty {
+    opacity: 0;
+}
+#cur .skin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+/* skin "arrow": the stepped pixel corner */
+html[data-cursor="arrow"] #cur .skin-arrow {
+    display: block;
+    transform: scale(var(--cs));
+    transform-origin: 0 0;
+}
+html[data-cursor="arrow"] #cur .g {
+    position: absolute;
+    display: none;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px rgba(239, 232, 255, 0.75));
+}
+html[data-cursor="arrow"] #cur .g-arrow {
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+}
+html[data-cursor="arrow"] #cur[data-s="idle"] .g-arrow,
+html[data-cursor="arrow"] #cur[data-s="link"] .g-arrow {
+    display: block;
+}
+html[data-cursor="arrow"] #cur[data-s="link"] .g-arrow {
+    transform: scale(0.75);
+}
+html[data-cursor="arrow"] #cur[data-s="link"] .g-arrow path {
+    fill: #ffffff;
+}
+html[data-cursor="arrow"] #cur .g-press {
+    left: -6px;
+    top: -6px;
+}
+html[data-cursor="arrow"] #cur[data-s="press"] .g-press {
+    display: block;
+}
+html[data-cursor="arrow"] #cur .g-ibeam {
+    left: -5px;
+    top: -12px;
+}
+html[data-cursor="arrow"] #cur[data-s="text"] .g-ibeam,
+html[data-cursor="arrow"] #cur[data-s="caret"] .g-ibeam {
+    display: block;
+}
+html[data-cursor="arrow"] #cur[data-s="text"] .g-ibeam {
+    opacity: 0.8;
+}
+html[data-cursor="arrow"] #cur .g-block {
+    left: 4px;
+    top: -9px;
+    width: 8px;
+    height: 18px;
+    background: var(--color-bright);
+}
+html[data-cursor="arrow"] #cur[data-s="caret"] .g-block {
+    display: block;
+    animation: kc-blink 0.9s steps(1) infinite;
+}
+html[data-cursor="arrow"] #cur .g-deny {
+    left: -10px;
+    top: -10px;
+}
+/* denied: the hotspot never fades. It flips between two solid forms, X on dark and dark X on bright. */
+html[data-cursor="arrow"] #cur[data-s="deny"]:not(.holding) .g-deny {
+    display: block;
+}
+html[data-cursor="arrow"] #cur.holding .g-press {
+    display: block;
+}
+html[data-cursor="arrow"] #cur[data-s="deny"] .g-deny .bx {
+    animation: kc-denyA 0.5s steps(1) infinite;
+}
+html[data-cursor="arrow"] #cur[data-s="deny"] .g-deny .xx {
+    animation: kc-denyB 0.5s steps(1) infinite;
+}
+@keyframes kc-denyA {
+    0%,
+    100% {
+        fill: #07060b;
+    }
+    50% {
+        fill: #efe8ff;
+    }
+}
+@keyframes kc-denyB {
+    0%,
+    100% {
+        stroke: #efe8ff;
+    }
+    50% {
+        stroke: #07060b;
+    }
+}
+/* hold to scan: a square gauge closes around the hotspot, drawn from --p in twenty hard steps */
+html[data-cursor="arrow"] #cur .g-ring {
+    left: -19px;
+    top: -19px;
+    filter: drop-shadow(0 0 4px rgba(239, 232, 255, 0.8));
+}
+html[data-cursor="arrow"] #cur.holding .g-ring {
+    display: block;
+}
+html[data-cursor="arrow"] #cur .g-ring .tr {
+    fill: none;
+    stroke: var(--color-placeholder);
+    stroke-width: 1;
+}
+html[data-cursor="arrow"] #cur .g-ring .pr {
+    fill: none;
+    stroke: var(--color-bright);
+    stroke-width: 3;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--p) * 100);
+    stroke-dashoffset: calc(100 - round(down, var(--p) * 100, 5));
+}
+
+/* ---------- cursor skin: waypoint ----------
+   The hand that moves the marker. A hollow diamond with its hotspot at the centre pip; the leading corner
+   has broken off and runs 2px ahead, and that notch turns in 45 degree steps toward the direction of travel.
+   Geometry sits on a 2px grid (crisp at --cs 1 and 1.5) and the long edges are true 45 degree lines, which
+   antialias the same at any scale. The svg is sized from --cs instead of being transformed, so it is always
+   rasterised at its final size. */
+html[data-cursor="waypoint"] #cur .skin-waypoint {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp {
+    position: absolute;
+    left: calc(var(--cs, 1) * -20px);
+    top: calc(var(--cs, 1) * -20px);
+    width: calc(var(--cs, 1) * 40px);
+    height: calc(var(--cs, 1) * 40px);
+    overflow: visible;
+    filter: drop-shadow(0 0 calc(var(--cs, 1) * 3px) rgba(239, 232, 255, 0.55));
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp > g,
+html[data-cursor="waypoint"] .skin-waypoint .wp-face {
+    display: none;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-k {
+    fill: none;
+    stroke: #07060b;
+    stroke-width: 5;
+    stroke-linejoin: miter;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-s {
+    fill: none;
+    stroke: #efe8ff;
+    stroke-width: 2;
+    stroke-linejoin: miter;
+}
+
+/* which glyph shows */
+html[data-cursor="waypoint"] [data-s="idle"] > .skin-waypoint .wp-idle,
+html[data-cursor="waypoint"] [data-s="link"] > .skin-waypoint .wp-link,
+html[data-cursor="waypoint"] [data-s="press"] > .skin-waypoint .wp-press,
+html[data-cursor="waypoint"] [data-s="text"] > .skin-waypoint .wp-beam,
+html[data-cursor="waypoint"] [data-s="caret"] > .skin-waypoint .wp-beam,
+html[data-cursor="waypoint"] [data-s="deny"] > .skin-waypoint .wp-deny {
+    display: inline;
+}
+html[data-cursor="waypoint"] .holding > .skin-waypoint .wp > g {
+    display: none;
+}
+html[data-cursor="waypoint"] .holding > .skin-waypoint .wp > .wp-hold {
+    display: inline;
+}
+
+/* idle: the facing notch. data-h runs clockwise from east: 0 E, 1 SE, 2 S, 3 SW, 4 W, 5 NW, 6 N, 7 NE */
+html[data-cursor="waypoint"] .skin-waypoint:is([data-h="0"], [data-h="2"], [data-h="4"], [data-h="6"]) .wp-c,
+html[data-cursor="waypoint"] .skin-waypoint:is([data-h="1"], [data-h="3"], [data-h="5"], [data-h="7"]) .wp-d {
+    display: inline;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-face {
+    transform-origin: 0 0;
+}
+html[data-cursor="waypoint"] .skin-waypoint[data-h="2"] .wp-c,
+html[data-cursor="waypoint"] .skin-waypoint[data-h="3"] .wp-d {
+    transform: rotate(90deg);
+}
+html[data-cursor="waypoint"] .skin-waypoint[data-h="4"] .wp-c,
+html[data-cursor="waypoint"] .skin-waypoint[data-h="5"] .wp-d {
+    transform: rotate(180deg);
+}
+html[data-cursor="waypoint"] .skin-waypoint[data-h="6"] .wp-c,
+html[data-cursor="waypoint"] .skin-waypoint[data-h="7"] .wp-d {
+    transform: rotate(270deg);
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-glass {
+    fill: #07060b;
+    fill-opacity: 0.4;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-idle .wp-s {
+    stroke: #efe8ff;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-tip {
+    fill: #ffffff;
+    stroke: #07060b;
+    stroke-width: 3;
+    stroke-linejoin: miter;
+    paint-order: stroke;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-pip {
+    fill: #ffffff;
+    stroke: #07060b;
+    stroke-width: 2;
+    paint-order: stroke;
+    shape-rendering: crispEdges;
+}
+/* calm idle: the broken corner ticks one step further out, then back, every few seconds */
+/* perf: the ping is the class wp-pg, set by the step clock in the waypoint skin hook for 126ms of every 4.2s (from 126ms to
+   252ms into the cycle). It was wp-ping-c / wp-ping-d 4.2s steps(1) infinite on transform, and a transform inside an svg is
+   animated on the main thread: one frame per vsync for as long as the skin is picked. */
+html:not(.calm)[data-cursor="waypoint"] .skin-waypoint .wp-tip {
+    will-change: transform;
+} /* perf: the tip keeps the layer the old transform animation gave it, so it and the pip above it are drawn exactly as before */
+html[data-cursor="waypoint"] .skin-waypoint.wp-pg .wp-c .wp-tip {
+    transform: translate(2px, 0);
+}
+html[data-cursor="waypoint"] .skin-waypoint.wp-pg .wp-d .wp-tip {
+    transform: translate(2px, 2px);
+}
+
+/* link: acquire. The frame folds inward in three cuts and is gone; what is left is a pair of chevrons above and below the
+   hot point, so the letter being pointed at stays readable between them. */
+html[data-cursor="waypoint"] .skin-waypoint .wp-link .wp-k {
+    stroke-width: 4.5;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-link .wp-s {
+    stroke: #ffffff;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-ring {
+    fill: none;
+    stroke: #efe8ff;
+    stroke-width: 2;
+    opacity: 0;
+    transform-origin: 0 0;
+    animation: wp-fold 0.16s steps(1) 1;
+}
+@keyframes wp-fold {
+    0% {
+        opacity: 1;
+        transform: none;
+    }
+    34% {
+        opacity: 1;
+        transform: scale(0.8);
+    }
+    67% {
+        opacity: 1;
+        transform: scale(0.64);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.64);
+    }
+}
+/* coming back from a press is not a new acquire (set by the onState hook) */
+html[data-cursor="waypoint"] .skin-waypoint[data-from="press"] .wp-ring {
+    animation: none;
+}
+
+/* press: the stamp. Solid, one size down, four ticks kicked off the corners. */
+html[data-cursor="waypoint"] .skin-waypoint .wp-slab {
+    fill: #ffffff;
+    stroke: #07060b;
+    stroke-width: 3;
+    stroke-linejoin: miter;
+    paint-order: stroke;
+    transform-origin: 0 0;
+    animation: wp-stamp 0.1s steps(1) 1;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-eye {
+    fill: #07060b;
+    shape-rendering: crispEdges;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-ticks {
+    opacity: 0;
+    transform-origin: 0 0;
+    animation: wp-kick 0.15s steps(1) 1;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-ticks path {
+    shape-rendering: crispEdges;
+}
+@keyframes wp-stamp {
+    0% {
+        transform: scale(1.34);
+    }
+    50% {
+        transform: scale(1.17);
+    }
+    100% {
+        transform: none;
+    }
+}
+@keyframes wp-kick {
+    0% {
+        opacity: 1;
+        transform: none;
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.3);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.3);
+    }
+}
+
+/* text and caret */
+html[data-cursor="waypoint"] .skin-waypoint .wp-beam .wp-s {
+    stroke: #c9b8f5;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-knot {
+    fill: #07060b;
+    stroke: #c9b8f5;
+    stroke-width: 1.5;
+    stroke-linejoin: miter;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-block {
+    display: none;
+    fill: #efe8ff;
+    stroke: #07060b;
+    stroke-width: 2;
+    paint-order: stroke;
+    shape-rendering: crispEdges;
+}
+html[data-cursor="waypoint"] [data-s="text"] > .skin-waypoint .wp {
+    filter: none;
+}
+html[data-cursor="waypoint"] [data-s="caret"] > .skin-waypoint .wp-beam .wp-s {
+    stroke: #efe8ff;
+}
+html[data-cursor="waypoint"] [data-s="caret"] > .skin-waypoint .wp-knot {
+    fill: #efe8ff;
+    stroke: #efe8ff;
+}
+html[data-cursor="waypoint"] [data-s="caret"] > .skin-waypoint .wp-block {
+    display: inline;
+    animation: wp-blink 0.9s steps(1) infinite;
+}
+@keyframes wp-blink {
+    0%,
+    100% {
+        fill-opacity: 1;
+    }
+    50% {
+        fill-opacity: 0.25;
+    }
+}
+
+/* deny: two solid forms, bar on dark and dark bar on bright */
+html[data-cursor="waypoint"] .skin-waypoint .wp-bx {
+    fill: #07060b;
+    stroke: #efe8ff;
+    stroke-width: 2;
+    stroke-linejoin: miter;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-bar {
+    fill: none;
+    stroke: #efe8ff;
+    stroke-width: 2;
+    shape-rendering: crispEdges;
+}
+/* perf: the flip is the class wp-fl, set by the step clock in the waypoint skin hook for the second 250ms of every 500ms.
+   It was wp-deny-a / wp-deny-b 0.5s steps(1) infinite on fill and stroke, which ran on the main thread on every vsync from
+   the moment the skin was picked, also while the deny glyph was not shown (an animation inside a display: none svg group
+   keeps running). */
+html[data-cursor="waypoint"] .skin-waypoint.wp-fl .wp-bx {
+    fill: #efe8ff;
+}
+html[data-cursor="waypoint"] .skin-waypoint.wp-fl .wp-bar {
+    stroke: #07060b;
+}
+
+/* hold to scan: --p on #cur runs 0 to 1 */
+html[data-cursor="waypoint"] .skin-waypoint .wp-hold .wp-k {
+    stroke-width: 5;
+    fill: #07060b;
+    fill-opacity: 0.62;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-track {
+    fill: none;
+    stroke: #9280c8;
+    stroke-width: 2;
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-prog {
+    fill: none;
+    stroke: #efe8ff;
+    stroke-width: 3;
+    stroke-linejoin: miter;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--p, 0) * 100);
+}
+html[data-cursor="waypoint"] .skin-waypoint .wp-core {
+    fill: #9b6bff;
+    stroke: #07060b;
+    stroke-width: 2;
+    stroke-linejoin: miter;
+    paint-order: stroke;
+    transform-origin: 0 0;
+    transform: scale(calc(0.25 + var(--p, 0) * 0.75));
+}
+
+/* ---------- brackets: chamfered corners, so the lock is cut from the same diamond ---------- */
+/* the glyph is centred on its hotspot, so a loose idle box around it would only crowd it: the brackets show when there is something to lock */
+html[data-cursor="waypoint"] #brk:not(.lock):not(.pre) {
+    opacity: 0;
+}
+html[data-cursor="waypoint"] #brk.pre i {
+    color: var(--color-text, #c9b8f5);
+}
+html[data-cursor="waypoint"] #brk i:nth-child(n),
+html[data-cursor="waypoint"] #brk.press i:nth-child(n) {
+    border-width: 0;
+}
+html[data-cursor="waypoint"] #brk i {
+    color: var(--color-dim, #9280c8);
+    --wp-bw: 1px;
+    --wp-dg: currentColor;
+    animation: none;
+}
+html[data-cursor="waypoint"] #brk i:nth-child(1) {
+    --wp-cx: left;
+    --wp-ox: right;
+    --wp-cy: top;
+    --wp-oy: bottom;
+    --wp-l: 0;
+    --wp-r: auto;
+    --wp-t: 0;
+    --wp-b: auto;
+    --wp-dx: -1;
+    --wp-dy: -1;
+}
+html[data-cursor="waypoint"] #brk i:nth-child(2) {
+    --wp-cx: right;
+    --wp-ox: left;
+    --wp-cy: top;
+    --wp-oy: bottom;
+    --wp-l: auto;
+    --wp-r: 0;
+    --wp-t: 0;
+    --wp-b: auto;
+    --wp-dx: 1;
+    --wp-dy: -1;
+}
+html[data-cursor="waypoint"] #brk i:nth-child(3) {
+    --wp-cx: left;
+    --wp-ox: right;
+    --wp-cy: bottom;
+    --wp-oy: top;
+    --wp-l: 0;
+    --wp-r: auto;
+    --wp-t: auto;
+    --wp-b: 0;
+    --wp-dx: -1;
+    --wp-dy: 1;
+}
+html[data-cursor="waypoint"] #brk i:nth-child(4) {
+    --wp-cx: right;
+    --wp-ox: left;
+    --wp-cy: bottom;
+    --wp-oy: top;
+    --wp-l: auto;
+    --wp-r: 0;
+    --wp-t: auto;
+    --wp-b: 0;
+    --wp-dx: 1;
+    --wp-dy: 1;
+}
+html[data-cursor="waypoint"] #brk i::before {
+    content: "";
+    position: absolute;
+    left: var(--wp-l);
+    right: var(--wp-r);
+    top: var(--wp-t);
+    bottom: var(--wp-b);
+    width: 10px;
+    height: 10px;
+    background:
+        linear-gradient(currentColor, currentColor) var(--wp-cx) var(--wp-oy) / var(--wp-bw) 6px no-repeat,
+        linear-gradient(currentColor, currentColor) var(--wp-ox) var(--wp-cy) / 6px var(--wp-bw) no-repeat,
+        linear-gradient(
+                to var(--wp-oy) var(--wp-ox),
+                transparent calc(50% - var(--wp-bw) * 0.75),
+                var(--wp-dg) calc(50% - var(--wp-bw) * 0.75),
+                var(--wp-dg) calc(50% + var(--wp-bw) * 0.75),
+                transparent calc(50% + var(--wp-bw) * 0.75)
+            )
+            var(--wp-cx) var(--wp-cy) / 5px 5px no-repeat;
+}
+/* a hairline of dark under the glow, so a lock still reads on an inverted chip */
+html[data-cursor="waypoint"] #brk.lock i {
+    color: var(--color-bright, #efe8ff);
+    filter: drop-shadow(0 0 1px #07060b) drop-shadow(0 0 1px #07060b) drop-shadow(0 0 3px rgba(239, 232, 255, 0.8));
+}
+html[data-cursor="waypoint"] #brk.snap i {
+    animation: wp-brk-flash 0.18s steps(1) 1;
+}
+html[data-cursor="waypoint"] #brk.snap i::before {
+    animation: wp-brk-snap 0.18s steps(1) 1;
+}
+@keyframes wp-brk-flash {
+    0% {
+        color: #ffffff;
+    }
+    50% {
+        color: #9280c8;
+    }
+    100% {
+        color: #efe8ff;
+    }
+}
+@keyframes wp-brk-snap {
+    0% {
+        transform: translate(calc(var(--wp-dx) * 4px), calc(var(--wp-dy) * 4px));
+    }
+    50% {
+        transform: translate(calc(var(--wp-dx) * 2px), calc(var(--wp-dy) * 2px));
+    }
+    100% {
+        transform: none;
+    }
+}
+html[data-cursor="waypoint"] #brk.press i {
+    color: #ffffff;
+    --wp-bw: 2px;
+}
+/* denied: the chamfer drops out, so the corner is two loose stubs that never close */
+html[data-cursor="waypoint"] #brk.deny i {
+    color: var(--color-text, #c9b8f5);
+    --wp-dg: transparent;
+    --wp-bw: 2px;
+    filter: none;
+    animation: wp-brk-deny 0.5s steps(1) infinite;
+}
+@keyframes wp-brk-deny {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* ---------- afterimages: three hollow diamonds, each a size down ---------- */
+html[data-cursor="waypoint"] #ghosts i {
+    width: 0;
+    height: 0;
+    background: none;
+}
+html[data-cursor="waypoint"] #ghosts i::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--wp-g) * -0.5);
+    top: calc(var(--wp-g) * -0.5);
+    width: var(--wp-g);
+    height: var(--wp-g);
+    border: 1px solid var(--color-text, #c9b8f5);
+    transform: rotate(45deg);
+}
+html[data-cursor="waypoint"] #ghosts i:nth-child(1) {
+    --wp-g: calc(var(--cs, 1) * 9px);
+}
+html[data-cursor="waypoint"] #ghosts i:nth-child(2) {
+    --wp-g: calc(var(--cs, 1) * 7px);
+}
+html[data-cursor="waypoint"] #ghosts i:nth-child(3) {
+    --wp-g: calc(var(--cs, 1) * 5px);
+}
+
+/* ---------- click burst: the ring is a diamond ---------- */
+html[data-cursor="waypoint"] #fx b {
+    border-color: transparent;
+}
+html[data-cursor="waypoint"] #fx b::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--color-bright, #efe8ff);
+    transform: rotate(45deg);
+}
+
+/* ---------- tag: one chamfered corner ---------- */
+html[data-cursor="waypoint"] #tag {
+    clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%, 0 4px);
+}
+html[data-cursor="waypoint"] #tag.deny {
+    outline: 0;
+    box-shadow: inset 0 0 0 1px var(--color-dim, #9280c8);
+    background: linear-gradient(135deg, var(--color-dim, #9280c8) 3.6px, transparent 3.6px) var(--color-bg, #07060b);
+}
+
+/* ---------- calm and reduced motion: cuts only ---------- */
+html.calm[data-cursor="waypoint"] .skin-waypoint .wp-tip {
+    animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-cursor="waypoint"] .skin-waypoint .wp * {
+        animation: none !important;
+    }
+    html[data-cursor="waypoint"] #brk i,
+    html[data-cursor="waypoint"] #brk i::before {
+        animation: none !important;
+    }
+}
+
+/* ---------- cursor skin "prompt": the pointer is the shell prompt ----------
+   An angle whose apex is the hotspot, with a block caret waiting behind it.
+   Everything is drawn on a 4px lattice and sized in whole lattice pixels: --k is the device pixels per cell (4, 5 or 6
+   for --cs 1, 1.25, 1.5), so every filled edge lands on a pixel at every scale. Shapes centred on the hotspot sit half a
+   cell off the lattice; --hp nudges those by half a device pixel when --k is odd. */
+html[data-cursor="prompt"] #cur,
+html[data-cursor="prompt"] #ghosts {
+    --k: calc(var(--cs, 1) * 4);
+    --hp: 0px;
+    --pr-ink: var(--color-bright, #efe8ff);
+    --pr-key: var(--color-bg, #07060b);
+}
+@supports (width: round(1px, 1px)) {
+    html[data-cursor="prompt"] #cur,
+    html[data-cursor="prompt"] #ghosts {
+        --k: round(calc(var(--cs, 1) * 4), 1);
+        --hp: calc(mod(var(--k), 2) * 2px / var(--k));
+    }
+}
+
+html[data-cursor="prompt"] #cur .skin-prompt {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+html[data-cursor="prompt"] .skin-prompt .pr {
+    /* 64 user units across k * 16 device pixels: the viewBox does the scaling, so nothing is resampled */
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--k) * 16px);
+    height: calc(var(--k) * 16px);
+    overflow: visible;
+    filter: drop-shadow(0 0 3px rgba(239, 232, 255, 0.7));
+}
+html[data-cursor="prompt"] .skin-prompt .pr > g {
+    display: none;
+}
+html[data-cursor="prompt"] .skin-prompt .pr path,
+html[data-cursor="prompt"] .skin-prompt .pr rect {
+    fill: var(--pr-ink);
+    stroke: var(--pr-key);
+    stroke-width: calc(16px / var(--k));
+    stroke-linejoin: miter;
+    paint-order: stroke;
+    shape-rendering: crispEdges;
+}
+
+/* ----- idle: wedge and caret, and one thing moving at most. The wedge is the pointer and is the only bright shape; the caret
+   behind it is tint and holds still while the pointer travels (skin.js sets pr-mv). At rest it keeps a slow, low blink, tint
+   then dim for a fifth of every 2.4s, and is never gone. ----- */
+html[data-cursor="prompt"] #cur:not(.holding)[data-s="idle"] .pr-idle {
+    display: inline;
+}
+html[data-cursor="prompt"] .skin-prompt .pr-idle .pr-c {
+    fill: var(--color-tint, #9b6bff);
+}
+/* perf: the blink is the class pr-dim, set by a timer in the prompt skin hook (tint 1920ms, dim 480ms, from the moment the
+   caret comes to rest). It was the animation kc-pr-wait 2.4s steps(1) infinite on fill, and a fill animation needs a
+   main-thread frame on every vsync for as long as the caret is idle, which is nearly always. */
+html[data-cursor="prompt"] #cur[data-s="idle"] .skin-prompt.pr-dim:not(.pr-mv) .pr-idle .pr-c {
+    fill: var(--color-dim, #9280c8);
+}
+
+/* ----- link: the pointer steps off the word. The wedge is put away and the caret drops to an underscore, the terminal's other
+   cursor: a 10 by 2 bar (at --cs 1) centred under the hot point, 8px below it, so on a 14px label it lies along the label's
+   own underline and the letter being pointed at stays clear. Nothing in it has a heading, so nothing turns. The lock itself
+   is the brackets' job. Drawn at half the lattice with a 1px keyline. ----- */
+html[data-cursor="prompt"] #cur:not(.holding)[data-s="link"] .pr-link {
+    display: inline;
+}
+html[data-cursor="prompt"] .skin-prompt .pr-link,
+html[data-cursor="prompt"] #brk.lock ~ #cur .skin-prompt .pr-press {
+    transform: scale(0.5);
+}
+html[data-cursor="prompt"] .skin-prompt .pr-u2,
+html[data-cursor="prompt"] .skin-prompt .pr-u3 {
+    opacity: 0;
+}
+/* acquire, 180ms, three cuts: the bar lands 8px thick, then 4, then 2. It thins toward its top edge, so it never touches the word. */
+html[data-cursor="prompt"] #cur[data-s="link"] .pr-link .pr-u {
+    animation: kc-pr-lock 0.18s steps(1) 1;
+}
+html[data-cursor="prompt"] #cur[data-s="link"] .pr-link .pr-u3 {
+    animation: kc-pr-u3 0.18s steps(1) 1;
+}
+html[data-cursor="prompt"] #cur[data-s="link"] .pr-link .pr-u2 {
+    animation: kc-pr-u2 0.18s steps(1) 1;
+}
+@keyframes kc-pr-lock {
+    0% {
+        fill: #ffffff;
+    }
+    66%,
+    100% {
+        fill: var(--pr-ink);
+    }
+}
+@keyframes kc-pr-u3 {
+    0% {
+        opacity: 1;
+        fill: #ffffff;
+    }
+    33%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes kc-pr-u2 {
+    0% {
+        opacity: 0;
+    }
+    33% {
+        opacity: 1;
+        fill: #ffffff;
+    }
+    66%,
+    100% {
+        opacity: 0;
+    }
+}
+/* a press on a lock: Enter. The underscore is struck to a 6px slug, downward again, for as long as the button is down. */
+html[data-cursor="prompt"] .skin-prompt .pr-press .pr-pu {
+    display: none;
+}
+html[data-cursor="prompt"] #brk.lock ~ #cur .skin-prompt .pr-press > * {
+    display: none;
+}
+html[data-cursor="prompt"] #brk.lock ~ #cur .skin-prompt .pr-press > .pr-pu {
+    display: inline;
+}
+html[data-cursor="prompt"] #cur[data-s="press"] .pr-press .pr-pu {
+    animation: kc-pr-slamw 0.15s steps(1) 1;
+}
+
+/* ----- press: Enter. The caret slams into the crook of the wedge and the two fuse into one solid block. ----- */
+html[data-cursor="prompt"] #cur:not(.holding)[data-s="press"] .pr-press {
+    display: inline;
+}
+html[data-cursor="prompt"] .skin-prompt .pr-press .pr-slug,
+html[data-cursor="prompt"] .skin-prompt .pr-press .pr-wf {
+    stroke: none;
+}
+html[data-cursor="prompt"] .skin-prompt .pr-press .pr-k {
+    fill: var(--pr-key);
+}
+html[data-cursor="prompt"] #cur[data-s="press"] .pr-press .pr-slug {
+    animation: kc-pr-slam 0.15s steps(1) 1;
+}
+html[data-cursor="prompt"] #cur[data-s="press"] .pr-press .pr-wf {
+    animation: kc-pr-slamw 0.15s steps(1) 1;
+}
+@keyframes kc-pr-slam {
+    0% {
+        fill: var(--color-tint, #9b6bff);
+    }
+    30% {
+        fill: #ffffff;
+    }
+    70%,
+    100% {
+        fill: var(--pr-ink);
+    }
+}
+@keyframes kc-pr-slamw {
+    0% {
+        fill: var(--pr-ink);
+    }
+    30% {
+        fill: #ffffff;
+    }
+    70%,
+    100% {
+        fill: var(--pr-ink);
+    }
+}
+
+/* ----- caret, over the console input: the prompt in reading order with a typing blink ----- */
+html[data-cursor="prompt"] #cur:not(.holding)[data-s="caret"] .pr-caret {
+    display: inline;
+}
+html[data-cursor="prompt"] .skin-prompt .pr-caret {
+    transform: translateY(var(--hp));
+}
+html[data-cursor="prompt"] .skin-prompt .pr-caret .pr-w {
+    fill: var(--color-text, #c9b8f5);
+}
+html[data-cursor="prompt"] #cur[data-s="caret"] .pr-caret .pr-c {
+    animation: kc-pr-type 1s steps(1) infinite;
+}
+@keyframes kc-pr-type {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    55% {
+        opacity: 0;
+    }
+}
+
+/* ----- text, over reading copy: a still bar, no glow, no blink ----- */
+html[data-cursor="prompt"] .skin-prompt .pr-bar {
+    --bw: 2px;
+    --bh: calc(var(--cs, 1) * 20px);
+    display: none;
+    position: absolute;
+    left: -3px;
+    top: calc(var(--bh) / -2);
+    width: calc(var(--bw) + 4px);
+    height: var(--bh);
+    background:
+        linear-gradient(var(--color-text, #c9b8f5), var(--color-text, #c9b8f5)) 2px 0 / var(--bw) 100% no-repeat,
+        linear-gradient(var(--color-text, #c9b8f5), var(--color-text, #c9b8f5)) 0 0 / 100% var(--bw) no-repeat,
+        linear-gradient(var(--color-text, #c9b8f5), var(--color-text, #c9b8f5)) 0 100% / 100% var(--bw) no-repeat;
+    filter: drop-shadow(1px 0 0 var(--pr-key)) drop-shadow(-1px 0 0 var(--pr-key)) drop-shadow(0 1px 0 var(--pr-key))
+        drop-shadow(0 -1px 0 var(--pr-key));
+}
+@supports (width: round(1px, 1px)) {
+    html[data-cursor="prompt"] .skin-prompt .pr-bar {
+        --bw: round(calc(var(--cs, 1) * 2px), 1px);
+        --bh: round(calc(var(--cs, 1) * 20px), 2px);
+    }
+}
+html[data-cursor="prompt"] #cur:not(.holding)[data-s="text"] .pr-bar {
+    display: block;
+}
+
+/* ----- deny: a refused command. The wedge holds, the caret is struck out to a cross that flips bright and tint. ----- */
+html[data-cursor="prompt"] #cur:not(.holding)[data-s="deny"] .pr-deny {
+    display: inline;
+}
+html[data-cursor="prompt"] #cur[data-s="deny"] .pr-deny .pr-x {
+    animation: kc-pr-refuse 0.6s steps(1) infinite;
+}
+@keyframes kc-pr-refuse {
+    0%,
+    100% {
+        fill: var(--pr-ink);
+    }
+    50% {
+        fill: var(--color-tint, #9b6bff);
+    }
+}
+
+/* ----- hold to scan: the prompt types a row of blocks. Fogged cells turn solid, half a cell per step, from --p. ----- */
+html[data-cursor="prompt"] #cur.holding .pr-hold {
+    display: inline;
+}
+html[data-cursor="prompt"] .skin-prompt .pr-hold .pr-bed {
+    fill: var(--pr-key);
+}
+html[data-cursor="prompt"] .skin-prompt .pr-hold .pr-fog {
+    fill: var(--color-dim, #9280c8);
+    stroke: none;
+}
+html[data-cursor="prompt"] .skin-prompt .pr-hold .pr-col {
+    stroke: none;
+    opacity: clamp(0, calc((var(--p, 0) - var(--t)) * 1000), 1);
+}
+
+/* ----- afterimages: three echoes of the wedge, cut to its exact silhouette ----- */
+html[data-cursor="prompt"] #ghosts i {
+    width: calc(var(--k) * 4px);
+    height: calc(var(--k) * 4px);
+    background: var(--color-tint, #9b6bff);
+    clip-path: polygon(0 0, 100% 0, 100% 25%, 50% 25%, 50% 50%, 25% 50%, 25% 100%, 0 100%);
+}
+
+/* ----- brackets: idle is the corner and its caret and nothing else, so the four ticks only show when there is something to
+   frame (a target within reach, or a lock). The lock is one blink, the same blink the caret makes ----- */
+html[data-cursor="prompt"] #brk:not(.lock):not(.pre) {
+    opacity: 0;
+}
+html[data-cursor="prompt"] #brk.snap i {
+    animation: kc-pr-snap 0.18s steps(1) 1;
+}
+@keyframes kc-pr-snap {
+    0% {
+        opacity: 0;
+    }
+    33% {
+        opacity: 1;
+        border-color: #ffffff;
+    }
+    66%,
+    100% {
+        opacity: 1;
+    }
+}
+
+/* ----- tag: reads as a line the prompt just typed, so it ends on a caret (hollow when the command is refused) ----- */
+html[data-cursor="prompt"] #tag::after {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 9px;
+    margin-left: 4px;
+    vertical-align: -1px;
+    background: currentColor;
+}
+html[data-cursor="prompt"] #tag.deny::after {
+    background: none;
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* ==========================================================================
+   BEAM  ·  cursor skin  ·  html[data-cursor="beam"]
+
+   The cursor is the tube's electron beam: one hot phosphor point, a short raster tick that decays to its right,
+   and a bloom that only lands on scanlines. The hotspot is the middle pixel of the point.
+
+   Everything is built from boxes whose sizes go through round(), so every edge sits on a whole pixel at any --cs
+   (1, 1.25, 1.5 and everything between). Hairlines stay 1px at every scale; lengths and the point grow.
+   States come from the parent: [data-s] and .holding on #cur, --p for the hold gauge.
+   ========================================================================== */
+
+html[data-cursor="beam"] #cur .skin-beam {
+    display: block;
+}
+html[data-cursor="beam"] .skin-beam {
+    --s: var(--cs, 1);
+    --u1: calc(1px * var(--s));
+    --u2: calc(2px * var(--s));
+    --u3: calc(3px * var(--s));
+    --u4: calc(4px * var(--s));
+    --u6: calc(6px * var(--s));
+    --u7: calc(7px * var(--s));
+    --u8: calc(8px * var(--s));
+    --u18: calc(18px * var(--s));
+    --pt: var(--u4); /* the point reaches this far past its middle pixel: 9px wide at 1, 11px at 1.25, 13px at 1.5 */
+    --cr: var(--pt);
+    --q: var(--p, 0);
+    --bm-hot: #efe8ff;
+    --bm-glow: #9b6bff;
+    --bm-key: drop-shadow(1px 0 0 #07060b) drop-shadow(-1px 0 0 #07060b) drop-shadow(0 1px 0 #07060b) drop-shadow(0 -1px 0 #07060b);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+@supports (width: round(1.5px, 1px)) {
+    html[data-cursor="beam"] .skin-beam {
+        --u1: round(calc(1px * var(--s)), 1px);
+        --u2: round(calc(2px * var(--s)), 1px);
+        --u3: round(calc(3px * var(--s)), 1px);
+        --u4: round(calc(4px * var(--s)), 1px);
+        --u6: round(calc(6px * var(--s)), 1px);
+        --u7: round(calc(7px * var(--s)), 1px);
+        --u8: round(calc(8px * var(--s)), 1px);
+        --u18: round(calc(18px * var(--s)), 1px);
+        --q: calc(round(down, calc(var(--p, 0) * 32), 1) / 32); /* the gauge is drawn in 32 hard steps, 8 a side */
+    }
+}
+html[data-cursor="beam"] .skin-beam :is(i, b, span) {
+    position: absolute;
+    display: block;
+}
+
+/* ---------- bloom: light that only lands on scanlines. Three runs above and three below, each shorter than the last,
+   a stub on the point's own line where the beam came from, and a soft disc of tint under all of it ---------- */
+html[data-cursor="beam"] .skin-beam .bm-halo {
+    --far: rgba(155, 107, 255, 0.6);
+    --hw: calc(var(--pt) + 2px + var(--u3));
+    --hh: calc(var(--pt) + 2px + var(--u3) * 2);
+    left: calc(var(--hw) * -1);
+    top: calc(var(--hh) * -1);
+    width: calc(var(--hw) * 2 + 1px);
+    height: calc(var(--hh) * 2 + 1px);
+    background:
+        linear-gradient(var(--far), var(--far)) 50% 0 / 1px 1px no-repeat,
+        linear-gradient(var(--bm-glow), var(--bm-glow)) 50% var(--u3) / calc(var(--u3) * 2 + 1px) 1px no-repeat,
+        linear-gradient(var(--bm-glow), var(--bm-glow)) 50% calc(var(--u3) * 2) / calc(var(--u6) * 2 + 1px) 1px no-repeat,
+        linear-gradient(var(--bm-glow), var(--bm-glow)) 0 50% / var(--u3) 1px no-repeat,
+        linear-gradient(var(--bm-glow), var(--bm-glow)) 50% calc(var(--hh) + var(--pt) + 2px) / calc(var(--u6) * 2 + 1px) 1px no-repeat,
+        linear-gradient(var(--bm-glow), var(--bm-glow)) 50% calc(var(--hh) + var(--pt) + 2px + var(--u3)) / calc(var(--u3) * 2 + 1px) 1px
+            no-repeat,
+        linear-gradient(var(--far), var(--far)) 50% 100% / 1px 1px no-repeat;
+}
+html[data-cursor="beam"] .skin-beam .bm-halo::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--u2) * -1);
+    background: radial-gradient(circle closest-side, rgba(155, 107, 255, 0.55), rgba(155, 107, 255, 0.2) 55%, rgba(155, 107, 255, 0));
+}
+
+/* ---------- persistence smear, driven by the onMove hook (--bm-len, --bm-ang): a hot line inside a tint wake ---------- */
+html[data-cursor="beam"] .skin-beam .bm-sm {
+    left: 0;
+    top: -1px;
+    height: 3px;
+    width: var(--bm-len, 0px);
+    transform-origin: 0.5px 1.5px;
+    transform: rotate(var(--bm-ang, 0deg));
+    background: linear-gradient(90deg, rgba(155, 107, 255, 0.85), rgba(155, 107, 255, 0));
+    transition: width 0.08s linear;
+}
+html[data-cursor="beam"] .skin-beam .bm-sm::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 30%;
+    top: 1px;
+    height: 1px;
+    background: linear-gradient(90deg, #efe8ff, rgba(239, 232, 255, 0));
+}
+
+/* ---------- the keylined group: one dark outline round the union of everything lit, then the glow ---------- */
+html[data-cursor="beam"] .skin-beam .bm-k {
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    filter: var(--bm-key) drop-shadow(0 0 2px rgba(155, 107, 255, 0.9));
+}
+
+/* the point */
+html[data-cursor="beam"] .skin-beam .bm-core {
+    left: calc(var(--cr) * -1);
+    top: calc(var(--cr) * -1);
+    width: calc(var(--cr) * 2 + 1px);
+    height: calc(var(--cr) * 2 + 1px);
+    background: var(--bm-hot);
+}
+/* a hairline box round the point: the same light, one step out. It doubles the footprint without thickening the point,
+   which is what makes the beam findable on the map at 1x */
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam .bm-core {
+    outline: 1px solid #c9b8f5;
+    outline-offset: var(--u2);
+}
+
+/* the raster tick: four runs of phosphor, each shorter, further apart and a level dimmer than the last */
+html[data-cursor="beam"] .skin-beam .bm-tick {
+    left: calc(var(--pt) + 2px + var(--u4));
+    top: -1px;
+    height: 3px;
+    display: flex;
+    align-items: center;
+    max-width: calc(var(--u18) + var(--u3));
+    overflow: hidden;
+    transition: max-width 0.12s steps(3);
+}
+html[data-cursor="beam"] .skin-beam .bm-tick i {
+    position: static;
+    flex: none;
+    height: 1px;
+    background-color: var(--c);
+}
+html[data-cursor="beam"] .skin-beam .bm-tick i:nth-child(-n + 2) {
+    height: 3px;
+}
+html[data-cursor="beam"] .skin-beam .bm-tick i:nth-child(1) {
+    width: var(--u6);
+    --c: #efe8ff;
+    --rt: bm-rt1;
+}
+html[data-cursor="beam"] .skin-beam .bm-tick i:nth-child(2) {
+    width: var(--u3);
+    margin-left: var(--u1);
+    --c: #c9b8f5;
+    --rt: bm-rt2;
+}
+html[data-cursor="beam"] .skin-beam .bm-tick i:nth-child(3) {
+    width: var(--u2);
+    margin-left: var(--u2);
+    --c: #c9b8f5;
+    --rt: bm-rt3;
+}
+html[data-cursor="beam"] .skin-beam .bm-tick i:nth-child(4) {
+    width: var(--u1);
+    margin-left: var(--u3);
+    --c: #9b6bff;
+    --rt: bm-rt4;
+}
+/* calm idle: every few seconds the tick blanks and the beam draws it again, one run at a time, outward from the point.
+   The cycle is entered past its blank frames, so coming back to idle never blinks the tick */
+/* perf: the redraw is the attribute data-rt (0 to 5) on .skin-beam, set by the step clock in the beam skin hook at 0, 54,
+   126, 198, 270 and 342ms of every 3.6s, entered 600ms in. It was the animations bm-rt1 to bm-rt4 3.6s steps(1) -0.6s
+   infinite on opacity and background-color (run k: blank until its turn, white for 72ms, then its own colour), and a
+   background-color animation needs a main-thread frame on every vsync for as long as the glyph is idle.
+   Step 0: all four blank. Step k (1 to 4): run k white, the runs after it still blank. Step 5, and no data-rt: as drawn. */
+html:not(.calm)[data-cursor="beam"] [data-s="idle"] > .skin-beam .bm-tick i {
+    will-change: opacity;
+} /* perf: the runs keep the layers the old opacity animation gave them, so the glow round them is drawn exactly as before */
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="0"] .bm-tick i,
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="1"] .bm-tick i:nth-child(n + 2),
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="2"] .bm-tick i:nth-child(n + 3),
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="3"] .bm-tick i:nth-child(n + 4) {
+    opacity: 0;
+}
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="1"] .bm-tick i:nth-child(1),
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="2"] .bm-tick i:nth-child(2),
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="3"] .bm-tick i:nth-child(3),
+html[data-cursor="beam"] [data-s="idle"] > .skin-beam[data-rt="4"] .bm-tick i:nth-child(4) {
+    background-color: #ffffff;
+}
+
+/* link: the point splits and goes out. Four corner sparks leave it and stop a character cell away (13 by 17 clear inside at
+   --cs 1), so the letter under the hot point is framed, never covered; the brackets take the lock. */
+html[data-cursor="beam"] .skin-beam .bm-sp {
+    display: none;
+    left: 0;
+    top: 0;
+    --sx: calc(var(--u6) + 1px);
+    --sy: calc(var(--u8) + 1px);
+}
+html[data-cursor="beam"] .skin-beam .bm-sp i {
+    width: var(--u3);
+    height: var(--u3);
+    border: 0 solid var(--bm-hot);
+}
+html[data-cursor="beam"] .skin-beam .bm-sp i:nth-child(1) {
+    left: calc(-1 * var(--sx) - var(--u3) + 1px);
+    top: calc(-1 * var(--sy) - var(--u3) + 1px);
+    border-left-width: 1px;
+    border-top-width: 1px;
+    --dx: 1;
+    --dy: 1;
+}
+html[data-cursor="beam"] .skin-beam .bm-sp i:nth-child(2) {
+    left: var(--sx);
+    top: calc(-1 * var(--sy) - var(--u3) + 1px);
+    border-right-width: 1px;
+    border-top-width: 1px;
+    --dx: -1;
+    --dy: 1;
+}
+html[data-cursor="beam"] .skin-beam .bm-sp i:nth-child(3) {
+    left: calc(-1 * var(--sx) - var(--u3) + 1px);
+    top: var(--sy);
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+    --dx: 1;
+    --dy: -1;
+}
+html[data-cursor="beam"] .skin-beam .bm-sp i:nth-child(4) {
+    left: var(--sx);
+    top: var(--sy);
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    --dx: -1;
+    --dy: -1;
+}
+html[data-cursor="beam"] [data-s="link"] > .skin-beam .bm-core {
+    display: none;
+}
+html[data-cursor="beam"] [data-s="link"] > .skin-beam .bm-sp {
+    display: block;
+}
+html[data-cursor="beam"] [data-s="link"] > .skin-beam .bm-sp i {
+    animation: bm-split 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) 1 both;
+}
+html[data-cursor="beam"] [data-s="link"] > .skin-beam .bm-tick,
+html[data-cursor="beam"] [data-s="press"] > .skin-beam .bm-tick {
+    max-width: 0;
+}
+html[data-cursor="beam"] [data-s="link"] > .skin-beam .bm-halo,
+html[data-cursor="beam"] [data-s="press"] > .skin-beam .bm-halo {
+    display: none;
+}
+@keyframes bm-split {
+    from {
+        transform: translate(calc(var(--dx) * var(--u6)), calc(var(--dy) * var(--u8)));
+        border-color: #ffffff;
+    }
+}
+
+/* press: the point blooms. It goes white hot, its own scanline flares to both sides, one ring steps outward */
+html[data-cursor="beam"] [data-s="press"] > .skin-beam {
+    --bm-hot: #ffffff;
+}
+html[data-cursor="beam"] [data-s="press"] > .skin-beam .bm-k {
+    filter: var(--bm-key) drop-shadow(0 0 3px rgba(155, 107, 255, 1)) drop-shadow(0 0 8px rgba(155, 107, 255, 0.8));
+}
+html[data-cursor="beam"] .skin-beam .bm-fl {
+    display: none;
+    left: 0;
+    top: 0;
+}
+html[data-cursor="beam"] .skin-beam .bm-fl i {
+    top: 0;
+    width: var(--u4);
+    height: 1px;
+    background: #efe8ff;
+}
+html[data-cursor="beam"] .skin-beam .bm-fl i:nth-child(1) {
+    left: calc((var(--cr) + 2px + var(--u4)) * -1);
+}
+html[data-cursor="beam"] .skin-beam .bm-fl i:nth-child(2) {
+    left: calc(var(--cr) + 3px);
+}
+html[data-cursor="beam"] [data-s="press"] > .skin-beam .bm-fl {
+    display: block;
+}
+html[data-cursor="beam"] .skin-beam .bm-bl {
+    left: calc(var(--cr) * -1 - 1px);
+    top: calc(var(--cr) * -1 - 1px);
+    width: calc(var(--cr) * 2 + 3px);
+    height: calc(var(--cr) * 2 + 3px);
+    outline: 1px solid #efe8ff;
+    outline-offset: var(--u1);
+    opacity: 0;
+}
+html[data-cursor="beam"] [data-s="press"] > .skin-beam .bm-bl {
+    animation: bm-bloom 0.18s steps(1) 1 both;
+}
+@keyframes bm-bloom {
+    0% {
+        opacity: 1;
+        outline-offset: var(--u1);
+        outline-color: #ffffff;
+    }
+    34% {
+        opacity: 0.8;
+        outline-offset: var(--u3);
+        outline-color: #efe8ff;
+    }
+    67% {
+        opacity: 0.45;
+        outline-offset: calc(var(--u3) + var(--u2));
+        outline-color: #9b6bff;
+    }
+    100% {
+        opacity: 0;
+        outline-offset: calc(var(--u3) + var(--u2));
+    }
+}
+
+/* text and caret: the beam stands up into a bar. A notch marks the hotspot row */
+html[data-cursor="beam"] .skin-beam .bm-ib {
+    display: none;
+    left: 0;
+    top: 0;
+    --c: #c9b8f5;
+}
+html[data-cursor="beam"] .skin-beam .bm-ib i {
+    background: var(--c);
+}
+html[data-cursor="beam"] .skin-beam .bm-ib i:nth-child(1) {
+    left: -1px;
+    top: calc(var(--u8) * -1);
+    width: 2px;
+    height: calc(var(--u8) * 2 + 2px);
+}
+html[data-cursor="beam"] .skin-beam .bm-ib i:nth-child(2) {
+    left: calc(var(--u3) * -1 - 1px);
+    top: calc(var(--u8) * -1);
+    width: calc(var(--u3) * 2 + 2px);
+    height: 2px;
+}
+html[data-cursor="beam"] .skin-beam .bm-ib i:nth-child(3) {
+    left: calc(var(--u3) * -1 - 1px);
+    top: var(--u8);
+    width: calc(var(--u3) * 2 + 2px);
+    height: 2px;
+}
+html[data-cursor="beam"] .skin-beam .bm-ib i:nth-child(4) {
+    left: calc(var(--u1) * -1);
+    top: 0;
+    width: calc(var(--u1) * 2 + 1px);
+    height: 1px;
+}
+html[data-cursor="beam"] [data-s="text"] > .skin-beam .bm-ib,
+html[data-cursor="beam"] [data-s="caret"] > .skin-beam .bm-ib {
+    display: block;
+}
+html[data-cursor="beam"] [data-s="caret"] > .skin-beam .bm-ib {
+    --c: #efe8ff;
+}
+html[data-cursor="beam"] [data-s="text"] > .skin-beam .bm-k {
+    filter: var(--bm-key) drop-shadow(0 0 2px rgba(155, 107, 255, 0.5));
+}
+/* caret: a character cell rides behind the bar and swaps between solid and raster. It is never dark */
+html[data-cursor="beam"] .skin-beam .bm-cell {
+    display: none;
+    left: var(--u4);
+    top: calc(var(--u8) * -1);
+    width: var(--u8);
+    height: calc(var(--u8) * 2 + 1px);
+    background: linear-gradient(to bottom, #efe8ff 1px, transparent 1px) 0 0 / 100% 2px repeat-y;
+    background-color: #efe8ff;
+}
+html[data-cursor="beam"] [data-s="caret"] > .skin-beam .bm-cell {
+    display: block;
+    animation: bm-cell 1s steps(1) infinite;
+}
+@keyframes bm-cell {
+    0%,
+    100% {
+        background-color: #efe8ff;
+    }
+    50% {
+        background-color: rgba(7, 6, 11, 0.6);
+    }
+}
+
+/* deny: no signal. The point collapses into a patch of static round a struck-out box: a bright frame with one bar across it,
+   solid at all times, so it says refused even where the static is hard to read */
+html[data-cursor="beam"] .skin-beam .bm-st {
+    display: none;
+    left: 0;
+    top: 0;
+}
+html[data-cursor="beam"] .skin-beam .bm-n {
+    --dn: calc(var(--u7) + var(--u2));
+    left: calc(var(--dn) * -1);
+    top: calc(var(--dn) * -1);
+    width: calc(var(--dn) * 2 + 1px);
+    height: calc(var(--dn) * 2 + 1px);
+    background-color: rgba(7, 6, 11, 0.86);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'><path fill='%23efe8ff' d='M5 0h1v1h-1zM14 0h1v1h-1zM7 1h2v1h-2zM12 1h3v1h-3zM7 2h3v1h-3zM6 3h4v1h-4zM3 4h2v1h-2zM9 5h4v1h-4zM0 8h1v1h-1zM2 9h1v1h-1zM5 9h2v1h-2zM10 9h1v1h-1zM2 11h2v1h-2zM6 11h1v1h-1zM8 11h1v1h-1zM11 11h3v1h-3zM15 11h1v1h-1zM0 12h2v1h-2zM13 13h3v1h-3zM11 14h4v1h-4z'/><path fill='%23c9b8f5' d='M1 0h2v1h-2zM9 0h2v1h-2zM4 1h1v1h-1zM4 2h1v1h-1zM12 3h1v1h-1zM8 4h3v1h-3zM6 7h2v1h-2zM9 7h3v1h-3zM4 8h1v1h-1zM6 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM10 12h1v1h-1zM1 13h2v1h-2zM4 13h2v1h-2zM7 14h1v1h-1zM2 15h2v1h-2zM12 15h1v1h-1zM14 15h2v1h-2z'/><path fill='%239b6bff' d='M0 1h1v1h-1zM1 3h2v1h-2zM15 3h1v1h-1zM1 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM0 6h2v1h-2zM9 6h1v1h-1zM13 6h2v1h-2zM2 7h1v1h-1zM4 7h1v1h-1zM15 7h1v1h-1zM0 10h3v1h-3zM13 10h3v1h-3zM13 12h2v1h-2zM8 13h2v1h-2zM2 14h4v1h-4z'/><path fill='%239280c8' d='M0 2h1v1h-1zM13 2h1v1h-1zM14 4h2v1h-2zM5 6h2v1h-2zM9 8h1v1h-1zM14 9h1v1h-1zM4 12h4v1h-4zM7 15h2v1h-2z'/></svg>");
+    background-size: 16px 16px;
+    --n: var(--u3);
+    --m: calc(100% - var(--n));
+    clip-path: polygon(
+        var(--n) 0,
+        var(--m) 0,
+        var(--m) var(--n),
+        100% var(--n),
+        100% var(--m),
+        var(--m) var(--m),
+        var(--m) 100%,
+        var(--n) 100%,
+        var(--n) var(--m),
+        0 var(--m),
+        0 var(--n),
+        var(--n) var(--n)
+    );
+}
+html[data-cursor="beam"] .skin-beam .bm-c {
+    left: calc(var(--u4) * -1 - 1px);
+    top: calc(var(--u4) * -1 - 1px);
+    width: calc(var(--u4) * 2 + 3px);
+    height: calc(var(--u4) * 2 + 3px);
+    border: 2px solid #efe8ff;
+    background: linear-gradient(#efe8ff, #efe8ff) 50% 50% / 100% calc(var(--u1) + 1px) no-repeat #07060b;
+    box-shadow:
+        0 0 0 1px #07060b,
+        0 0 5px 1px rgba(155, 107, 255, 0.9);
+}
+html[data-cursor="beam"] [data-s="deny"] > .skin-beam .bm-st {
+    display: block;
+}
+html[data-cursor="beam"] [data-s="deny"] > .skin-beam .bm-n {
+    animation: bm-static 0.48s steps(1) infinite;
+}
+html[data-cursor="beam"] [data-s="deny"] > .skin-beam :is(.bm-halo, .bm-sm, .bm-core, .bm-tick),
+html[data-cursor="beam"] [data-s="text"] > .skin-beam :is(.bm-halo, .bm-sm, .bm-core, .bm-tick),
+html[data-cursor="beam"] [data-s="caret"] > .skin-beam :is(.bm-halo, .bm-sm, .bm-core, .bm-tick) {
+    display: none;
+}
+@keyframes bm-static {
+    0% {
+        background-position: 0 0;
+    }
+    25% {
+        background-position: -5px -9px;
+    }
+    50% {
+        background-position: -11px -4px;
+    }
+    75% {
+        background-position: -7px -13px;
+    }
+}
+
+/* hold to scan: the beam traces a square round the hotspot from --p, top left and clockwise, and the static clears as it goes */
+html[data-cursor="beam"] .skin-beam .bm-gg {
+    display: none;
+    --gs: calc(var(--u18) * 2 + 1px);
+    --gt: 1px;
+    --run: calc(var(--gs) - var(--gt));
+    --e1: clamp(0, calc(var(--q) * 4), 1);
+    --e2: clamp(0, calc(var(--q) * 4 - 1), 1);
+    --e3: clamp(0, calc(var(--q) * 4 - 2), 1);
+    --e4: clamp(0, calc(var(--q) * 4 - 3), 1);
+    left: calc(var(--u18) * -1);
+    top: calc(var(--u18) * -1);
+    width: var(--gs);
+    height: var(--gs);
+    box-shadow: inset 0 0 0 1px rgba(146, 128, 200, 0.45);
+}
+html[data-cursor="beam"] .holding > .skin-beam .bm-gg {
+    display: block;
+}
+html[data-cursor="beam"] .holding > .skin-beam .bm-halo {
+    display: none;
+}
+/* while the scan runs the refusal is gone: the plain point sits in the middle of the gauge */
+html[data-cursor="beam"] #cur.holding > .skin-beam .bm-st {
+    display: none;
+}
+html[data-cursor="beam"] #cur.holding > .skin-beam .bm-core {
+    display: block;
+    outline: 0;
+}
+html[data-cursor="beam"] .skin-beam .bm-gk {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    filter: var(--bm-key) drop-shadow(0 0 2px rgba(155, 107, 255, 1)) drop-shadow(0 0 5px rgba(155, 107, 255, 0.6));
+}
+html[data-cursor="beam"] .skin-beam .bm-gk i {
+    background: #efe8ff;
+}
+html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(1) {
+    left: 0;
+    top: 0;
+    height: var(--gt);
+    width: calc(var(--e1) * var(--run) + var(--gt));
+}
+html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(2) {
+    right: 0;
+    top: 0;
+    width: var(--gt);
+    height: calc(var(--e2) * var(--run) + clamp(0, calc(var(--e2) * 999), 1) * var(--gt));
+}
+html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(3) {
+    right: 0;
+    bottom: 0;
+    height: var(--gt);
+    width: calc(var(--e3) * var(--run) + clamp(0, calc(var(--e3) * 999), 1) * var(--gt));
+}
+html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(4) {
+    left: 0;
+    bottom: 0;
+    width: var(--gt);
+    height: calc(var(--e4) * var(--run) + clamp(0, calc(var(--e4) * 999), 1) * var(--gt));
+}
+html[data-cursor="beam"] .skin-beam .bm-gk b {
+    width: calc(var(--u1) * 2 + 1px);
+    height: calc(var(--u1) * 2 + 1px);
+    background: #ffffff;
+    left: calc((var(--e1) - var(--e3)) * var(--run) - var(--u1));
+    top: calc((var(--e2) - var(--e4)) * var(--run) - var(--u1));
+}
+@supports (width: round(1.5px, 1px)) {
+    html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(1) {
+        width: round(calc(var(--e1) * var(--run) + var(--gt)), 1px);
+    }
+    html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(2) {
+        height: round(calc(var(--e2) * var(--run) + clamp(0, calc(var(--e2) * 999), 1) * var(--gt)), 1px);
+    }
+    html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(3) {
+        width: round(calc(var(--e3) * var(--run) + clamp(0, calc(var(--e3) * 999), 1) * var(--gt)), 1px);
+    }
+    html[data-cursor="beam"] .skin-beam .bm-gk i:nth-child(4) {
+        height: round(calc(var(--e4) * var(--run) + clamp(0, calc(var(--e4) * 999), 1) * var(--gt)), 1px);
+    }
+    html[data-cursor="beam"] .skin-beam .bm-gk b {
+        left: round(calc((var(--e1) - var(--e3)) * var(--run) - var(--u1)), 1px);
+        top: round(calc((var(--e2) - var(--e4)) * var(--run) - var(--u1)), 1px);
+    }
+}
+
+/* ---------- host parts, restyled for this skin ---------- */
+/* brackets: the point is alone until it finds something. On acquire the four corners arrive as sparks, then open into brackets */
+html[data-cursor="beam"] #brk:not(.lock):not(.pre) {
+    opacity: 0;
+}
+html[data-cursor="beam"] #brk i::before {
+    content: "";
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #ffffff;
+    box-shadow: 0 0 5px 1px rgba(155, 107, 255, 0.95);
+    opacity: 0;
+}
+html[data-cursor="beam"] #brk i:nth-child(1)::before {
+    left: -2px;
+    top: -2px;
+}
+html[data-cursor="beam"] #brk i:nth-child(2)::before {
+    right: -2px;
+    top: -2px;
+}
+html[data-cursor="beam"] #brk i:nth-child(3)::before {
+    left: -2px;
+    bottom: -2px;
+}
+html[data-cursor="beam"] #brk i:nth-child(4)::before {
+    right: -2px;
+    bottom: -2px;
+}
+html[data-cursor="beam"] #brk.lock i {
+    filter: drop-shadow(0 0 3px rgba(155, 107, 255, 0.95));
+}
+html[data-cursor="beam"] #brk.snap:not(.deny) i {
+    animation: bm-brk 0.2s steps(1) 1;
+}
+html[data-cursor="beam"] #brk.snap:not(.deny) i::before {
+    animation: bm-brk-spark 0.2s steps(1) 1;
+}
+@keyframes bm-brk {
+    0% {
+        border-color: transparent;
+    }
+    40% {
+        border-color: #ffffff;
+    }
+    70% {
+        border-color: var(--color-dim, #9280c8);
+    }
+    100% {
+        border-color: var(--color-bright, #efe8ff);
+    }
+}
+@keyframes bm-brk-spark {
+    0% {
+        opacity: 1;
+    }
+    40% {
+        opacity: 1;
+    }
+    70% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+html[data-cursor="beam"] #brk.deny i {
+    filter: none;
+}
+
+/* afterimages: phosphor persistence. Each echo is the point and a stub of its tick, a level dimmer than the one before */
+html[data-cursor="beam"] #ghosts i {
+    --g: calc(3px * var(--cs, 1));
+    width: calc(var(--g) * 2 + 1px);
+    height: calc(var(--g) * 2 + 1px);
+    margin: calc(var(--g) * -1) 0 0 calc(var(--g) * -1);
+    background: #efe8ff;
+    box-shadow: 0 0 6px 2px rgba(155, 107, 255, 0.9);
+}
+html[data-cursor="beam"] #ghosts i::after {
+    content: "";
+    position: absolute;
+    left: calc(100% + 2px);
+    top: var(--g);
+    width: calc(var(--g) * 4);
+    height: 1px;
+    background: linear-gradient(90deg, #efe8ff, rgba(155, 107, 255, 0));
+}
+html[data-cursor="beam"] #ghosts i:nth-child(2) {
+    background: #c9b8f5;
+}
+html[data-cursor="beam"] #ghosts i:nth-child(3) {
+    --g: calc(2px * var(--cs, 1));
+    background: #9b6bff;
+}
+@supports (width: round(1.5px, 1px)) {
+    html[data-cursor="beam"] #ghosts i {
+        --g: round(calc(3px * var(--cs, 1)), 1px);
+    }
+    html[data-cursor="beam"] #ghosts i:nth-child(3) {
+        --g: round(calc(2px * var(--cs, 1)), 1px);
+    }
+}
+
+/* click burst: sparks are hot pixels with a tint glow, the ring is a bloom drawn on scanlines */
+html[data-cursor="beam"] #fx i {
+    background: #ffffff;
+    box-shadow: 0 0 5px 1px rgba(155, 107, 255, 0.95);
+}
+html[data-cursor="beam"] #fx b {
+    border: 0;
+    background: repeating-linear-gradient(to bottom, rgba(239, 232, 255, 0.9) 0 1px, transparent 1px 3px);
+    -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-cursor="beam"] .skin-beam,
+    html[data-cursor="beam"] .skin-beam *,
+    html[data-cursor="beam"] #brk i,
+    html[data-cursor="beam"] #brk i::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
